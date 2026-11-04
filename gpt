@@ -1,3 +1,36 @@
+I want you to audit my existing Gymenstic workout-generation system.
+
+IMPORTANT: Do not modify, create, delete or rewrite any files. This is an inspection-only task.
+
+Search the entire project and identify the actual implementation of:
+
+1. Node.js workout-generation service or AI agent.
+2. User goal-selection logic (primary and secondary goals).
+3. Exercise-selection logic.
+4. Workout-plan generation prompts sent to any LLM.
+5. Training split generation logic.
+6. Sets, repetitions, rest periods and exercise tempo selection.
+7. How user experience, available training days, workout duration and equipment affect plan generation.
+8. How the generated workout plan is saved to MySQL.
+
+For each item, report:
+
+- Whether it exists.
+- Exact file path.
+- Function, class or service name.
+- What it actually does.
+- Whether it uses hardcoded rules, database configuration, an LLM or a combination.
+- Which parts are incomplete or missing.
+
+Trace the complete execution flow from user goal selection to the final generated workout plan.
+
+If a feature cannot be found, explicitly report NOT FOUND. Do not assume that a database table means the feature is implemented.
+
+At the end, provide a clear summary of what Gymenstic currently does and what it does not do.
+
+Do not make any code changes.
+
+
 8https://chatgpt.com/share/6ac49cf5-1d90-83ee-8e00-04b0a3129e06
 https://chatgpt.com/share/6ac71a1c-4d74-83ee-a31d-7497cb1d282c
 https://chatgpt.com/share/6aeaccdc-e418-83e8-a2b5-508e4a23df08
