@@ -1,3 +1,284 @@
+Gymenstic — Workout Prescription Quality Audit and Fix
+
+The Workout Prescription Engine is generating weekly workout plans successfully. However, reviewing the actual workout previews has revealed potential exercise-classification and prescription-quality problems.
+
+Your task is to inspect the existing implementation, identify the actual causes, fix confirmed issues and verify the resulting prescriptions.
+
+Do not redesign the entire Workout Generator. Preserve its existing architecture, goal hierarchy, progression integration and session timing logic wherever they are correct.
+
+1. Investigate exercise classification
+
+Inspect the exercise catalog and all code responsible for determining:
+
+- Exercise type.
+- Movement pattern.
+- Muscle group.
+- Exercise category.
+- Rep-based versus duration-based work.
+- Laterality.
+- Equipment requirements.
+- Progression method.
+- Tempo eligibility.
+
+Determine whether the catalog contains sufficient information to distinguish:
+
+1. Conventional strength exercises.
+2. Bodyweight strength exercises.
+3. Isometric holds.
+4. Mobility and flexibility exercises.
+5. Balance and stability exercises.
+6. Activation and warm-up exercises.
+7. Cooldown exercises.
+8. Cardio exercises.
+
+Reuse existing catalog fields and classifications wherever possible.
+
+Do not classify exercises based only on their names if reliable catalog metadata is available.
+
+2. Fix incorrect timed exercise prescriptions
+
+The screenshots show examples such as:
+
+- Knee side plank prescribed as 2 sets × 8–12 reps, with 15 kg and tempo 3010.
+- Bird dog prescribed as a 30-second hold.
+- Adductor rock-back prescribed as a 30-second hold.
+
+Investigate why different exercise types are receiving different prescription formats.
+
+A knee side plank should normally be evaluated as a duration-based hold, unless the catalog explicitly supports a different variation.
+
+For timed exercises:
+
+- Use duration-based prescriptions.
+- Do not assign conventional rep ranges unnecessarily.
+- Do not assign arbitrary external weights.
+- Do not apply conventional repetition tempo where it is inappropriate.
+- Account for unilateral holds and both sides where applicable.
+- Preserve appropriate rest intervals.
+
+Do not assume all mobility, core or bodyweight exercises are timed. Classification must be exercise-specific.
+
+3. Correct prescription generation
+
+Inspect the prescription resolver and its integration with:
+
+- "previewBuilder.js"
+- "sessionTiming.js"
+- "workoutPrescription.js", if present
+- "workoutSelection.js"
+- "cardioPrescription.js"
+- "planPersist.js"
+
+Ensure that each exercise receives the correct prescription format.
+
+Rep-based exercise:
+
+- Working sets.
+- Rep range.
+- Weight or resistance where applicable.
+- Rest.
+- Appropriate tempo.
+- Target RPE.
+
+Duration-based exercise:
+
+- Working sets where applicable.
+- Duration per set.
+- Side-specific duration where applicable.
+- Appropriate rest.
+- Appropriate intensity or RPE.
+
+Cardio:
+
+- Duration.
+- Appropriate intensity.
+- Relevant distance, pace or workload targets when supported.
+
+Warm-up and cooldown:
+
+- Suitable exercise instructions.
+- Appropriate sets or duration.
+- Appropriate rest where needed.
+- No unnecessary strength-style prescriptions.
+
+4. Tempo correctness
+
+Inspect how tempo is selected.
+
+Ensure:
+
+- Tempo is appropriate to the individual exercise.
+- Tempo reflects the primary training purpose.
+- Secondary goals do not override primary-goal prescriptions.
+- Timed holds do not receive inappropriate repetition tempo.
+- Unsupported tempo formats are handled safely.
+- Tempo contributes correctly to session-duration estimation.
+
+Do not introduce arbitrary universal tempo values.
+
+Reuse existing approved tempo mappings or prescription policies. If the catalog lacks information needed for reliable tempo selection, report that limitation instead of inventing values.
+
+5. Weight and resistance correctness
+
+Check why exercises such as knee side plank receive external weights.
+
+Ensure:
+
+- Conventional strength exercises can receive appropriate external resistance.
+- Bodyweight exercises are not automatically assigned arbitrary kilogram values.
+- Timed holds do not receive weights unless the exercise variation supports them.
+- Assisted exercises are represented appropriately.
+- Progression recommendations respect the exercise's resistance method.
+
+Do not remove legitimate weighted bodyweight variations.
+
+6. Progression integration
+
+Verify that progression decisions are compatible with the exercise's prescription method.
+
+Examples:
+
+- Bench press: reps then weight.
+- Dumbbell curl: reps then appropriate weight.
+- Plank: duration or difficulty.
+- Mobility hold: duration or appropriate difficulty.
+- Cardio: duration, distance, pace or workload.
+
+A progression recommendation must never introduce an incompatible prescription.
+
+For example, an increase in difficulty for a plank must not automatically become an arbitrary weight increase.
+
+Preserve existing progression history and apply changes only to future workouts.
+
+7. Session timing verification
+
+Verify that estimated duration reflects the actual prescription:
+
+- Working time.
+- Repetition tempo.
+- Hold duration.
+- Rest intervals.
+- Unilateral work on both sides.
+- Setup and transitions.
+- Warm-up.
+- Cardio.
+- Cooldown.
+
+Ensure timed exercises are not calculated using a generic repetitions-per-set formula.
+
+Never shorten essential rest or invent unrealistic prescriptions simply to satisfy the user's session-duration budget.
+
+8. Inspect the generated weekly plan
+
+Use representative test users and inspect their complete weekly plans.
+
+Include:
+
+- Muscle-building goal.
+- Weight-loss goal.
+- Mobility or flexibility-focused goal.
+- Beginner and experienced users.
+- Gym and home equipment.
+- Users with movement restrictions.
+- Different session-duration budgets.
+
+Check for:
+
+- Incompatible exercise prescriptions.
+- Repeated exercises without a valid reason.
+- Incorrect exercise categories.
+- Missing duration or repetition data.
+- Inappropriate weights.
+- Inappropriate tempo.
+- Incorrect progression recommendations.
+- Session duration exceeding its budget.
+
+Do not assume the same prescription works for every user.
+
+9. Flutter logging compatibility
+
+Ensure the workout logging screen displays the correct fields for each exercise type.
+
+For example:
+
+Rep-based strength:
+
+- Actual reps.
+- Actual weight.
+- Optional RPE.
+
+Timed hold:
+
+- Actual duration.
+- Optional RPE.
+- Side-specific logging where necessary.
+
+Cardio:
+
+- Actual duration.
+- Distance or workload where supported.
+- Optional effort feedback.
+
+Do not show irrelevant weight or repetition fields for exercises that do not use them.
+
+Preserve the contextual learning guide for reps, sets, weight, RPE and tempo.
+
+10. Testing
+
+Add or update tests for:
+
+- Rep-based strength prescriptions.
+- Timed holds.
+- Unilateral holds.
+- Mobility exercises.
+- Balance exercises.
+- Warm-up and cooldown.
+- Cardio prescriptions.
+- Tempo selection.
+- Weight eligibility.
+- Progression compatibility.
+- Session-duration estimation.
+- Flutter logging field selection.
+- Persistence and reload consistency.
+
+Use actual catalog examples, including knee side plank, bird dog, dead bug, adductor rock-back, squats, deadlifts and bench press.
+
+Run all relevant backend and Flutter tests.
+
+Fix regressions introduced by the changes.
+
+11. Implementation constraints
+
+- Reuse existing architecture.
+- Avoid unnecessary database migrations.
+- Do not invent exercise metadata.
+- Do not introduce arbitrary prescription values.
+- Do not weaken safety or restriction filters.
+- Do not rewrite the progression engine.
+- Do not change unrelated onboarding or goal-mapping behavior.
+- Preserve historical workouts.
+- Keep backend prescription logic authoritative.
+
+12. Final delivery report
+
+Report:
+
+1. Confirmed prescription problems.
+2. Root cause of each problem.
+3. Files modified.
+4. Catalog fields reused.
+5. Prescription behavior before and after.
+6. Tempo and timing corrections.
+7. Progression compatibility changes.
+8. Flutter logging changes.
+9. Test results.
+10. Remaining catalog gaps or genuine product decisions.
+
+Implement confirmed fixes rather than returning another generic audit. Clearly identify anything that cannot be safely corrected without additional exercise data or product approval.
+
+
+
+
 Gymenstic — Interactive Workout Logging & Exercise Instruction Guide
 
 Implement an integrated learning and guidance experience inside Gymenstic's existing workout logging screens.
