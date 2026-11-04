@@ -1,3 +1,112 @@
+Gymenstic — Workout Prescription & Session Timing Engine: Design Audit
+
+I want you to inspect the existing Gymenstic codebase and design a complete implementation plan for the workout prescription and session timing system.
+
+IMPORTANT: Do not modify, create, delete, or migrate any files. This is an inspection and design task only.
+
+Product behavior
+
+The workout generator must:
+
+1. Treat the user's primary goal as the dominant factor in workout design.
+2. Treat secondary goals as soft influences. They may influence exercise selection and supporting work, but must not override the primary goal.
+3. Account for experience level, available training days, session duration, available equipment, and restrictions.
+4. Prescribe appropriate exercises, sets, reps, tempo, effort, and rest.
+5. Estimate realistic workout duration.
+6. Generate a workout that fits the user's available session time without compromising essential training work or safety.
+
+Areas to inspect
+
+1. Existing architecture
+
+- Trace the complete workout-generation flow from user inputs to the final saved workout.
+- Identify the responsibilities of each relevant module and database table.
+- Explain how primary and secondary goals currently influence generation.
+- Identify existing rules, fallbacks, hardcoded values, and duplicated logic.
+
+2. Workout prescription
+
+Inspect how the system currently determines:
+
+- Exercise selection
+- Working sets
+- Rep ranges
+- Tempo
+- Target RPE or effort
+- Rest intervals
+- Warm-up and cooldown
+- Cardio or supporting work
+
+Identify what is implemented, partially implemented, or not implemented.
+
+3. Session duration calculation
+
+Design a realistic calculation that accounts for:
+
+- Warm-up duration
+- Repetitions and tempo
+- Working sets
+- Rest between sets
+- Exercise setup and transitions
+- Cooldown
+- Timed exercises and holds
+- Unilateral exercises, including whether repetitions are counted per side or in total
+
+Do not assume that every exercise is repetition-based. Timed exercises need their own duration logic.
+
+4. Duration-aware workout generation
+
+Explain how the generator should respond when a workout exceeds the user's available time.
+
+The system should prioritize:
+
+- Preserving the primary goal's essential training stimulus.
+- Preserving appropriate rest and safe exercise execution.
+- Removing or reducing optional supporting work before essential work.
+- Treating secondary goals as soft influences.
+- Avoiding unrealistic tempo, rest, or exercise-duration assumptions.
+
+5. Existing database support
+
+Inspect the existing schema and seed data, especially:
+
+- "prescribed_sets.tempo_code"
+- "session_exercises.target_rpe"
+- "session_exercises.rest_seconds"
+- "workout_sessions.estimated_duration_minutes"
+- "workout_sessions.actual_duration_seconds"
+- "training_rules"
+- Session duration onboarding fields and related rules
+
+Determine what can be reused and what genuinely needs changing. Do not recommend new columns or tables without explaining why existing structures are insufficient.
+
+Required output
+
+Present:
+
+1. Current architecture and generation flow.
+2. An implementation status table: implemented, partially implemented, missing.
+3. The proposed end-to-end workout prescription and timing flow.
+4. The proposed duration calculation, with clear formulas and examples.
+5. How primary and secondary goals affect the generated workout.
+6. Recommended database changes, if any, with justification.
+7. Modules and functions that would need implementation or modification.
+8. Edge cases and testing scenarios.
+9. A phased implementation plan with dependencies.
+
+For every finding, distinguish between:
+
+- Confirmed behavior found in the code.
+- Behavior supported by database schema or seed data only.
+- Your proposed design recommendation.
+
+Do not assume a database field is operational just because it exists. Do not invent current behavior where the code does not establish it.
+
+Do not write or modify any code yet. I want to review and agree on the architecture before implementation.
+
+
+
+
 I want you to audit my existing Gymenstic workout-generation system.
 
 IMPORTANT: Do not modify, create, delete or rewrite any files. This is an inspection-only task.
