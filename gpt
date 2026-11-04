@@ -1,3 +1,63 @@
+Gymenstic — Fix Confirmed Progression API 404
+
+We now have browser DevTools evidence identifying the failure.
+
+Confirmed browser error
+
+Flutter sends:
+
+"GET http://localhost:3000/v1/workouts/progression"
+
+Backend response:
+
+"404 Not Found"
+
+The browser shows this request failing twice.
+
+The Progression screen consequently displays:
+
+"FormatException: Unexpected token '<', "<!DOCTYPE "... is not valid JSON"
+
+Required task
+
+Fix the actual missing or incorrectly registered backend route.
+
+1. Inspect "routes/workoutLogs.js", "app.js", and the progression-related backend modules.
+2. Find the exact route definitions implemented for progression state retrieval.
+3. Check whether "GET /v1/workouts/progression" exists.
+4. Check whether the route is registered under a different prefix or URL.
+5. Compare the actual backend route with the URL used by Flutter.
+6. Fix the mismatch using the existing API architecture.
+7. Ensure the progression endpoint returns the expected JSON response.
+8. Check the other progression endpoints for similar route-registration problems.
+9. Verify that the backend running on port 3000 is using the updated route registrations.
+10. Add or update route integration tests.
+
+Important
+
+Do not simply change Flutter to point to an invented URL.
+
+First establish the actual backend route contract, then make Flutter and backend consistent.
+
+Do not fabricate progression data or bypass the API error.
+
+Acceptance criteria
+
+- "GET /v1/workouts/progression" returns the intended JSON response for a valid user.
+- A user without progression history receives a valid empty-state response, not a 404.
+- Progression history loads correctly.
+- Deload information loads correctly.
+- Invalid requests return structured JSON errors.
+- The Flutter Progression screen opens without a JSON parsing exception.
+- Existing workout logging and progression functionality remain intact.
+
+Implement the fix, restart the backend if necessary, run tests, and report the exact root cause and files changed.
+
+
+
+
+
+
 Gymenstic — Complete Hybrid Progression Engine Implementation
 
 We are now implementing the Progression Engine for Gymenstic.
