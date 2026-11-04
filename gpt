@@ -1,3 +1,206 @@
+Gymenstic — Complete Weekly Workout Execution & Daily Performance Logging
+
+We have implemented the Workout Prescription Engine and Hybrid Progression Engine.
+
+Now connect them into one complete user-facing workout experience.
+
+Do not create another isolated logging screen. Integrate workout execution into the existing weekly workout plan, workout preview, workout logging and progression architecture.
+
+1. Weekly workout plan
+
+The user should see their scheduled workouts for the week.
+
+For example:
+
+- Monday — Upper Body
+- Tuesday — Lower Body
+- Thursday — Upper Body
+- Friday — Lower Body
+
+Each workout should display its status:
+
+- Scheduled
+- In progress
+- Completed
+- Partially completed
+- Missed
+
+Use the existing schedule and workout-session data.
+
+Do not generate duplicate workout sessions.
+
+2. Starting a workout
+
+When the user selects today's workout:
+
+- Display all prescribed exercises.
+- Display prescribed sets and reps or duration.
+- Display target weight where available.
+- Display tempo, rest intervals and exercise instructions.
+- Provide a Start Workout action.
+
+When started, mark the session as in progress.
+
+Allow the user to resume an interrupted workout without losing previously saved performance.
+
+3. Set-by-set performance logging
+
+For every exercise, allow the user to record:
+
+- Actual repetitions for each set.
+- Actual weight used for each set.
+- Actual duration for timed exercises.
+- Optional actual RPE.
+- Set completion status.
+- Skipped or incomplete sets.
+- Relevant pain or difficulty feedback.
+
+Preserve the distinction between prescribed and actual performance.
+
+For dumbbell exercises, clearly define whether weight is recorded per dumbbell or combined. Use one consistent convention throughout the backend and frontend.
+
+For bodyweight exercises, support appropriate resistance or assistance information where available.
+
+For cardio, support relevant duration, distance and workload measurements.
+
+4. Faster logging experience
+
+Prefill weight using the most relevant previous performance or current prescription.
+
+Allow users to edit prefilled values.
+
+Do not assume that the user always performs the prescribed weight or repetitions.
+
+Provide an easy way to mark a set complete and move to the next set.
+
+Display exercise progress, such as completed sets versus total prescribed sets.
+
+5. Workout interruption and recovery
+
+Users must be able to:
+
+- Save progress during a workout.
+- Leave the workout.
+- Return later.
+- Resume from the last saved set.
+
+Do not lose completed set logs when the application closes or the user navigates away.
+
+Handle interrupted sessions safely.
+
+6. Completing a workout
+
+When the user finishes:
+
+- Show a workout summary.
+- Show prescribed versus actual performance.
+- Show completed and skipped exercises.
+- Allow the user to review their entries.
+- Confirm workout completion.
+
+A workout should only be marked fully completed when the required completion criteria are satisfied.
+
+Allow partial completion to be saved without falsely marking every prescribed set as completed.
+
+7. Progression Engine integration
+
+After confirmed workout completion:
+
+1. Persist actual performance.
+2. Invoke the existing Performance Analyzer.
+3. Generate exercise-specific progression decisions.
+4. Update progression state and history.
+5. Make approved recommendations available to future workout prescriptions.
+
+Ensure the completion operation is idempotent: retrying a request must not create duplicate performance records or progression decisions.
+
+Apply progression changes only to future workouts.
+
+Never rewrite completed workout history or change a workout currently in progress.
+
+8. Progression feedback
+
+After workout completion, show a clear summary explaining:
+
+- Which exercises improved.
+- Which exercises should maintain their current prescription.
+- Which exercises are eligible for progression.
+- Any exercises requiring review.
+- What Gymenstic recommends for the next occurrence.
+
+The user should also be able to view the full Progression screen.
+
+9. Backend and database integration
+
+Inspect and reuse:
+
+- Existing workout_sessions.
+- Existing session_exercises.
+- Existing prescribed_sets.
+- Existing workout_logs and set_logs.
+- Existing exercise_progression_state.
+- Existing progression_history.
+- Existing workout completion APIs.
+
+Avoid duplicate tables and redundant business logic.
+
+Ensure all writes are consistent and safely handled if a workout is interrupted or a request is retried.
+
+10. Flutter integration
+
+Connect the complete flow to the normal Gymenstic user experience:
+
+Weekly Plan → Today's Workout → Start → Exercise Logging → Workout Summary → Progression Feedback.
+
+Implement the required navigation and screens using the existing design system.
+
+The experience should be simple enough that users can enter their actual performance quickly while exercising.
+
+Do not redesign unrelated screens.
+
+11. Testing
+
+Verify the complete user journey:
+
+1. Open weekly workout plan.
+2. Open Monday's workout.
+3. Start workout.
+4. Log actual repetitions and weights for each set.
+5. Move between exercises.
+6. Save and resume an interrupted workout.
+7. Complete the workout.
+8. Verify actual performance is saved correctly.
+9. Verify progression analysis runs once.
+10. Open progression history.
+11. Generate the next workout and verify the updated recommendation is applied.
+
+Also test skipped sets, partial workouts, timed exercises, missing RPE, repeated completion requests and application interruptions.
+
+Run relevant backend and Flutter tests, linting and type checks.
+
+Fix regressions caused by the changes.
+
+12. Final report
+
+Report:
+
+- Complete user flow implemented.
+- Files created and modified.
+- API and database changes.
+- How interrupted workouts are handled.
+- How actual performance is stored.
+- How progression is triggered.
+- Test results.
+- Remaining limitations.
+
+Do not stop after producing an implementation plan. Inspect the existing architecture, implement the complete flow, and verify it.
+
+Do not fabricate successful test results or claim functionality is complete unless it has been tested.
+
+
+
+
+
 Gymenstic — Fix Confirmed Progression API 404
 
 We now have browser DevTools evidence identifying the failure.
