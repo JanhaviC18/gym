@@ -1,3 +1,409 @@
+Gymenstic — Complete Hybrid Progression Engine Implementation
+
+We are now implementing the Progression Engine for Gymenstic.
+
+We have already established the product architecture and progression philosophy. Do not restart the planning process or produce another generic audit.
+
+Your task is to inspect the existing codebase where necessary, reuse the current architecture, and implement a complete, deterministic, performance-driven Hybrid Progression Engine.
+
+Do not ask for approval between implementation phases. Complete the implementation systematically and report any genuine blockers.
+
+1. Core objective
+
+The Progression Engine must evaluate a user's actual workout performance and determine how their future workouts should evolve.
+
+It must make exercise-specific decisions based on:
+
+- Prescribed versus completed sets and repetitions.
+- Weight used.
+- Actual RPE, when available.
+- Exercise completion status.
+- Exercise type and progression method.
+- Previous performance history.
+- Training consistency.
+- Performance trends and possible fatigue.
+
+The engine must be deterministic, explainable and implemented using JavaScript/Node.js and MySQL.
+
+Do not introduce AI, LLMs, RAG or external AI services.
+
+2. Inspect and reuse existing infrastructure
+
+Before implementing, inspect:
+
+- Workout completion flow.
+- Exercise performance logging.
+- Existing workout/session/set database structures.
+- Prescribed versus actual performance fields.
+- Exercise catalog and exercise classifications.
+- Existing training history.
+- Existing progression-related logic, if any.
+- Backend APIs and Flutter workout-completion screens.
+
+Do not duplicate existing tables, fields, APIs or business logic.
+
+If essential performance information is missing, implement only the minimum necessary database changes and migrations.
+
+Keep historical workout prescriptions immutable. Progression decisions should affect future prescriptions, not rewrite completed workouts.
+
+3. Performance tracking
+
+Ensure the system can record prescribed and actual performance separately.
+
+For each exercise, capture where applicable:
+
+- Exercise ID and variation.
+- Prescribed sets.
+- Prescribed repetition range or duration.
+- Prescribed weight or resistance.
+- Prescribed target RPE.
+- Actual completed sets.
+- Actual repetitions per set.
+- Actual weight or resistance per set.
+- Actual RPE, if provided.
+- Actual duration for timed exercises.
+- Completion status.
+- Skipped or incomplete sets.
+- User-reported pain or relevant difficulty feedback.
+
+Preserve set-level performance data wherever possible.
+
+Do not invent missing RPE or performance values.
+
+When RPE is unavailable, evaluate the available performance history conservatively.
+
+Distinguish between:
+
+- Fully completed exercises.
+- Partially completed exercises.
+- Skipped exercises.
+- Interrupted workouts.
+- Invalid or incomplete performance records.
+
+4. Hybrid progression strategy
+
+Implement a hybrid progression model combining:
+
+1. Double progression.
+2. RPE-aware progression.
+3. Exercise-specific progression.
+4. Appropriate volume progression.
+5. Performance trend analysis.
+6. Fatigue management.
+
+Progression must be earned through demonstrated performance, not automatically triggered by a new week or calendar schedule.
+
+Double progression
+
+For suitable repetition-based strength exercises:
+
+- Increase repetitions within the prescribed range first.
+- Consider increasing weight when all prescribed sets reach the upper repetition target.
+- Verify acceptable effort and reliable completion before increasing weight.
+- After increasing weight, prescribe an appropriate repetition target within the existing range.
+
+One successful exposure can qualify for progression when all criteria are satisfied. Do not require unnecessary repeated successful workouts.
+
+Weight increments
+
+- Use the smallest practical increment supported by available equipment and exercise type.
+- Avoid applying one universal percentage to every exercise.
+- Handle exercises where available weight increments are too large.
+- Do not increase resistance when performance evidence does not support it.
+
+RPE-aware progression
+
+Use actual RPE relative to the prescribed target.
+
+- Appropriate effort can support progression.
+- Unusually high effort should prevent automatic increases.
+- Repeated high effort with missed targets may justify reducing workload.
+- Missing RPE must not prevent all progression, but decisions should be more conservative.
+
+Do not hardcode one universal RPE threshold for every exercise.
+
+Volume progression
+
+Allow working-set adjustments when justified by the primary training goal, performance history, recovery indicators and program structure.
+
+Do not automatically add sets whenever users complete their workouts.
+
+Respect the existing Workout Prescription Engine's training rules and session-duration constraints.
+
+5. Exercise-specific progression
+
+The engine must select an appropriate progression strategy according to exercise characteristics.
+
+Support at least:
+
+Exercise type| Progression approach
+Compound strength| Repetitions then weight
+Isolation strength| Repetitions then small weight increases
+Bodyweight| Repetitions then harder variation or added resistance
+Timed holds| Duration then appropriate difficulty
+Cardio| Duration, distance, pace or workload
+Mobility| Range of motion, control and appropriate difficulty
+
+Use existing catalog classifications wherever possible.
+
+Do not apply double progression indiscriminately to every exercise.
+
+Do not automatically increase range of motion or difficulty when safety or exercise-quality information is unavailable.
+
+6. Progression decision outcomes
+
+The engine must produce clear decisions for each exercise:
+
+- INCREASE_REPS
+- INCREASE_WEIGHT
+- INCREASE_DURATION
+- INCREASE_DIFFICULTY
+- INCREASE_VOLUME
+- MAINTAIN
+- REDUCE
+- REVIEW
+
+Use suitable internal names if the existing architecture has established conventions.
+
+Each decision must contain:
+
+- Previous prescription.
+- Recommended next prescription.
+- Decision reason.
+- Supporting performance evidence.
+- Applicable progression method.
+- Confidence or evidence status where appropriate.
+
+The engine must be able to explain why a decision was made.
+
+7. Plateau detection
+
+Implement performance-based plateau detection.
+
+Consider:
+
+- Repeated comparable exercise exposures.
+- Stable repetitions and weight.
+- RPE trends.
+- Completion consistency.
+- Changes in exercise variation or prescription.
+- Gaps between workouts.
+- Training history.
+
+A few unsuccessful workouts must not automatically trigger a plateau.
+
+Distinguish:
+
+- Genuine possible performance stagnation.
+- Inconsistent training.
+- Insufficient performance history.
+- Exercise-specific difficulty.
+- Incomplete or unreliable logs.
+
+Do not label missed workouts as plateaus.
+
+When a possible plateau is detected, investigate the available evidence before recommending changes.
+
+Do not automatically change the entire training program because one exercise has stagnated.
+
+8. Fatigue management
+
+Monitor patterns such as:
+
+- Performance decline across multiple exercises.
+- Increasing RPE at similar workloads.
+- Repeated missed repetitions.
+- Repeated incomplete sets.
+- Declining workout completion.
+- Relevant user recovery feedback, if available.
+
+Differentiate exercise-specific performance decline from broader possible accumulated fatigue.
+
+Use conservative decisions:
+
+- Maintain.
+- Review.
+- Temporarily reduce workload where justified.
+- Consider a deload when sufficient evidence supports it.
+
+Do not diagnose medical conditions or assume that performance decline always means fatigue.
+
+Pain reports must trigger appropriate safety handling rather than automatic progression.
+
+9. Deload management
+
+Support both:
+
+1. Engine-recommended deloads based on accumulated performance and fatigue evidence.
+2. User-requested deloads.
+
+A deload should adjust training stress appropriately, potentially through:
+
+- Reduced working sets.
+- Reduced training intensity.
+- Reduced overall volume.
+- Appropriate exercise modifications.
+
+Do not automatically schedule a deload every fixed number of weeks for every user.
+
+Preserve historical performance and progression records during deloads.
+
+After a deload, resume progression using the user's previous performance history and current demonstrated ability.
+
+Do not automatically reset the user to beginner-level prescriptions.
+
+10. Evaluation timing and workout integration
+
+Evaluate progression after every completed exercise exposure.
+
+However, apply progression decisions only when that exercise next appears in a future workout prescription.
+
+Never change a workout that is already in progress.
+
+The integration flow must be:
+
+Completed workout → Performance recording → Performance analysis → Progression decision → Next applicable workout prescription.
+
+Ensure the progression engine does not overwrite historical workouts or create conflicting prescriptions.
+
+If the user changes their primary goal, experience level, restrictions or exercise selection, reassess whether previous progression decisions remain applicable.
+
+11. Integration with the Workout Prescription Engine
+
+Connect progression decisions to the existing workout generator.
+
+The generator should receive applicable progression recommendations when constructing future workouts.
+
+Progression must remain subordinate to:
+
+- Primary training goal.
+- Exercise suitability.
+- Safety and restrictions.
+- Equipment availability.
+- Session duration.
+- Appropriate training rules.
+
+A progression recommendation must never force an exercise or weight that is unavailable or unsuitable.
+
+The existing workout prescription rules must continue to govern sets, reps, tempo, RPE and rest.
+
+12. Backend architecture
+
+Keep the implementation modular and consistent with the existing project.
+
+Suggested responsibilities:
+
+- Performance Logger: stores actual workout results.
+- Performance Analyzer: evaluates prescribed versus actual performance.
+- Progression Rules: determines exercise-specific methods.
+- Progression Engine: produces increase, maintain, reduce or review decisions.
+- Plateau Detector: identifies possible stagnation.
+- Fatigue Monitor: evaluates performance trends.
+- Deload Manager: manages recommended and user-requested deloads.
+- Workout Generator Integration: applies decisions to future prescriptions.
+
+Reuse existing modules if they already provide these responsibilities. Do not create unnecessary abstractions.
+
+All progression decisions must be made on the backend.
+
+Flutter should display information and collect user inputs, not independently calculate progression.
+
+13. Flutter integration
+
+Update the existing workout completion and progress interfaces where necessary.
+
+Support:
+
+- Recording actual sets and repetitions.
+- Recording actual weight.
+- Optional actual RPE.
+- Recording timed exercise performance.
+- Marking skipped or incomplete exercises.
+- Relevant pain or difficulty feedback.
+- Displaying progression recommendations.
+- Displaying reasons for progression decisions.
+- Showing performance history.
+- Displaying plateau or deload recommendations where appropriate.
+
+Keep the interface consistent with the existing Gymenstic design.
+
+Do not unnecessarily redesign unrelated screens.
+
+14. Testing and verification
+
+Add or update tests covering:
+
+- Performance logging.
+- Prescribed versus actual performance comparison.
+- Double progression.
+- Weight increment handling.
+- RPE-aware progression.
+- Missing RPE.
+- Exercise-specific progression.
+- Timed exercises.
+- Bodyweight progression.
+- Volume progression.
+- Incomplete workouts.
+- Skipped exercises.
+- Plateau detection.
+- Inconsistent training.
+- Exercise-specific performance decline.
+- Broader fatigue patterns.
+- Deload recommendations.
+- User-requested deloads.
+- Post-deload progression.
+- Historical workout immutability.
+- Next-workout integration.
+- Equipment and restriction constraints.
+- Session-duration constraints.
+
+Test different experience levels and exercise types.
+
+Run the relevant backend tests, frontend tests, linting and type checks available in the project.
+
+Fix regressions introduced by the implementation.
+
+15. Important implementation constraints
+
+- Reuse the existing schema wherever possible.
+- Avoid unnecessary database migrations.
+- Preserve backward compatibility.
+- Keep prescribed and actual performance separate.
+- Keep historical workout records immutable.
+- Make progression deterministic.
+- Do not invent missing performance data.
+- Do not force progression when evidence is insufficient.
+- Do not automatically deload users on a fixed schedule.
+- Do not use one progression formula for every exercise.
+- Do not duplicate backend business logic in Flutter.
+- Preserve existing workout generation functionality.
+
+16. Final delivery report
+
+When finished, provide:
+
+1. Complete list of implemented functionality.
+2. Files created or modified.
+3. Database changes and migrations.
+4. Performance tracking flow.
+5. Hybrid progression decision logic.
+6. Exercise-specific progression behavior.
+7. Plateau and fatigue detection behavior.
+8. Deload management behavior.
+9. Workout generator integration.
+10. Flutter changes.
+11. Tests executed and results.
+12. Remaining limitations or genuine product decisions.
+
+Clearly distinguish fully implemented features from partial implementations.
+
+Start working in the existing codebase now. Do not stop after producing an audit or implementation plan. Implement, test and verify the complete progression system as far as the existing project safely supports.
+
+
+
+
+
+
 Gymenstic — Complete Workout Prescription & Session Timing Engine Implementation
 
 We have already completed the architecture audit of the existing Gymenstic workout generator and agreed on the product decisions below.
