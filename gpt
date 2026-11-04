@@ -1,3 +1,252 @@
+Gymenstic — Complete Workout Prescription & Session Timing Engine Implementation
+
+We have already completed the architecture audit of the existing Gymenstic workout generator and agreed on the product decisions below.
+
+I do not want another audit, another planning round, or multiple approval stages. Use the existing audit and decisions as the implementation specification.
+
+Your task is to implement the complete Workout Prescription & Session Timing Engine in the existing codebase.
+
+Do not ask me to approve each phase separately. Work through the implementation systematically, preserve existing functionality, and run tests as you go.
+
+1. Core product behavior
+
+Gymenstic must generate complete, realistic workouts based on:
+
+- Primary training goal
+- Secondary goals
+- Experience level
+- Available training days
+- Session duration
+- Available equipment
+- Physical restrictions and impact preferences
+
+The system must be deterministic.
+
+Do not introduce AI, LLMs, RAG, or external AI services into workout selection, prescription, or timing.
+
+2. Goal hierarchy
+
+- Primary goal determines the main training stimulus.
+- Secondary goals are soft influences on supporting exercise selection and cardio.
+- Secondary goals must never override the primary goal.
+- Essential exercises required by the primary goal must be protected during duration fitting.
+
+3. Deterministic training-rule resolution
+
+Replace ambiguous first-row-wins behavior.
+
+Use this specificity order:
+
+1. Exact goal + experience
+2. Goal only
+3. Experience only
+4. Default
+
+Ensure deterministic SQL ordering and consistent rule resolution.
+
+Resolve existing RPE priority conflicts.
+
+Apply relevant rep, set, and rest rules where appropriate, using exercise catalog values as fallbacks.
+
+Do not silently ignore relevant existing rules.
+
+4. Complete exercise prescription
+
+Implement a consistent prescription for each exercise:
+
+- Working sets
+- Rep range
+- Target RPE
+- Rest interval
+- Tempo
+- Duration-based prescription where appropriate
+
+Use existing database fields and structures wherever possible.
+
+Do not introduce unnecessary tables or columns.
+
+Tempo requirements
+
+Tempo must be exercise-specific and appropriate to the exercise and primary training goal.
+
+Do not assign one universal tempo to all exercises.
+
+Use deterministic logic based on exercise characteristics and training purpose.
+
+Inspect the existing exercise catalog and available metadata before implementing tempo resolution.
+
+If the catalog lacks information necessary for a reliable tempo decision, use a clearly documented deterministic fallback policy rather than inventing arbitrary values.
+
+Persist the resolved tempo in "prescribed_sets.tempo_code".
+
+Tempo must be used by the timing engine.
+
+Timed exercises
+
+Exercises intended for holds or timed work must receive duration-based prescriptions using "target_duration_seconds", rather than being incorrectly represented as ordinary repetitions.
+
+Preserve the distinction between repetition-based and duration-based exercises.
+
+Unilateral exercises
+
+Treat prescribed repetitions as repetitions per side.
+
+Account for both sides in estimated working time.
+
+5. Complete session timing engine
+
+Replace the incomplete timing calculation with a consistent calculation that includes:
+
+- Working time based on prescribed repetitions and tempo
+- Rest between sets
+- Exercise setup time
+- Transitions between exercises
+- Unilateral work on both sides
+- Timed holds
+- Warm-up
+- Cardio
+- Cooldown
+
+Use the resolved prescription rather than generic assumptions wherever possible.
+
+Calculate:
+
+Exercise working time = sum of prescribed set durations.
+
+Exercise duration = setup + working time + rest between sets + transition.
+
+Session duration = warm-up + exercise durations + cardio + cooldown.
+
+Do not count rest after the final set unless the workout structure explicitly requires it.
+
+Persist the resulting estimate in "workout_sessions.estimated_duration_minutes".
+
+Expose a useful timing breakdown in the preview so the frontend can display the estimated session duration accurately.
+
+6. Warm-up and cooldown
+
+Implement the existing "include_warmup" and "include_cooldown" preferences.
+
+Prefer suitable exercises from the existing catalog.
+
+Use catalog duration information where available.
+
+Ensure these blocks contribute to session timing and are persisted consistently.
+
+Do not invent unnecessary database structures.
+
+7. Duration-aware workout generation
+
+The user's session duration is a real constraint.
+
+The generator must first create a workout that satisfies the primary goal, then estimate its duration.
+
+When it exceeds the available time, adjust in this order:
+
+1. Remove optional supporting exercises.
+2. Reduce secondary-goal supporting work.
+3. Reduce non-essential cardio where appropriate.
+4. Remove other optional work if necessary.
+
+Preserve:
+
+- Essential primary-goal exercise roles
+- Appropriate working sets and repetitions
+- Appropriate tempo
+- Required rest intervals
+- Safety and restriction rules
+
+Never manipulate tempo, rest, or exercise prescriptions unrealistically just to meet the time limit.
+
+If the essential workout genuinely cannot fit, return a clear and useful explanation rather than silently producing an inadequate workout.
+
+Honor the existing "time_budget_policy" where applicable.
+
+8. Cardio and secondary goals
+
+Keep cardio aligned with the primary goal.
+
+Secondary goals may gently influence supporting cardio without displacing essential strength or other primary training work.
+
+Preserve existing cardio prescription behavior where appropriate, but make it participate correctly in duration estimation and fitting.
+
+9. Persistence and frontend integration
+
+Ensure the generated prescription survives the complete flow:
+
+Preview → Save → Database → Reload.
+
+Persist:
+
+- Sets
+- Repetitions or duration
+- Tempo
+- Target RPE
+- Rest intervals
+- Warm-up and cooldown blocks
+- Estimated session duration
+
+Reuse existing columns and JSON structures where possible.
+
+Update the Flutter frontend wherever necessary to display the complete prescription, including tempo and estimated duration.
+
+Keep API contracts consistent between Node.js and Flutter.
+
+Do not modify unrelated screens or features.
+
+10. Testing and verification
+
+Add or update tests covering:
+
+- Primary and secondary goal hierarchy
+- Deterministic training-rule resolution
+- Rep and set prescriptions
+- Tempo resolution
+- Tempo-aware duration calculations
+- Rest calculations
+- Unilateral exercises
+- Timed exercises
+- Warm-up and cooldown
+- Cardio timing
+- Duration fitting
+- Essential exercise preservation
+- Restrictions and equipment filtering
+- Preview-to-database persistence
+- Reloaded workout consistency
+
+Test multiple primary goals, experience levels, and session durations, including short sessions.
+
+Run the relevant backend and frontend tests, linting, and type checks available in the project.
+
+Fix regressions caused by these changes.
+
+11. Implementation constraints
+
+- Preserve the existing architecture wherever practical.
+- Reuse existing schema fields.
+- Avoid unnecessary database migrations.
+- Do not duplicate business logic between Node.js and Flutter.
+- Keep workout-generation decisions in the backend.
+- Keep Flutter responsible for presentation.
+- Do not remove existing functionality without a clear reason.
+- Do not use arbitrary numerical prescriptions to hide missing catalog data.
+- Do not claim something is implemented unless it is actually wired into the complete generation and persistence flow.
+
+12. Final report
+
+After implementation, provide a concise report containing:
+
+1. What was implemented.
+2. Which files were changed.
+3. Database changes or migrations, if any.
+4. How tempo is resolved.
+5. How session duration is calculated.
+6. How duration fitting protects essential training.
+7. Tests executed and their results.
+8. Any remaining limitations or decisions that genuinely require my input.
+
+Important: Start implementation now. Do not respond with another audit or implementation proposal. Do not stop after creating a plan. Complete as much of the implementation as the existing codebase supports, and clearly report anything that cannot safely be completed.
+
 Gymenstic — Workout Prescription & Session Timing Engine: Design Audit
 
 I want you to inspect the existing Gymenstic codebase and design a complete implementation plan for the workout prescription and session timing system.
