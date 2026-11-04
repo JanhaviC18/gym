@@ -1,3 +1,232 @@
+Gymenstic — Interactive Workout Logging & Exercise Instruction Guide
+
+Implement an integrated learning and guidance experience inside Gymenstic's existing workout logging screens.
+
+The goal is to help beginners and experienced users understand exactly what to enter, what each number means, and how to perform their prescribed exercises correctly.
+
+Do not create a disconnected tutorial or redesign unrelated screens. Integrate the guidance into the existing workout execution and logging flow.
+
+1. First-workout introduction
+
+When a user enters their first workout logging screen, show a short introductory guide explaining:
+
+- Reps: how many complete repetitions they performed.
+- Weight: how much resistance they actually used.
+- Sets: how many groups of repetitions they performed.
+- RPE: how difficult the set felt.
+- Tempo: how quickly they should perform each repetition.
+
+Allow users to complete, skip and revisit the introduction.
+
+Do not show the full introduction repeatedly once completed.
+
+2. Contextual help beside every field
+
+Add a small help icon or information action beside:
+
+- Actual reps.
+- Weight (kg).
+- Actual RPE.
+- Tempo.
+- Exercise duration for timed exercises.
+- Other exercise-specific performance fields where applicable.
+
+When tapped, display a short explanation with an example.
+
+Use simple language rather than unexplained fitness terminology.
+
+3. Reps explanation
+
+Explain:
+
+One repetition (rep) means one complete movement.
+
+Example:
+
+- One complete dumbbell press = 1 rep.
+- Ten complete presses = 10 reps.
+
+Clearly distinguish prescribed reps from actual reps.
+
+The user must enter what they actually completed, not automatically copy the prescribed target.
+
+4. Sets explanation
+
+Explain:
+
+A set is a group of repetitions performed before resting.
+
+Example:
+
+- 10 reps, followed by rest = 1 set.
+- Repeating this three times = 3 sets.
+
+Show the prescribed set count and the user's completed set count.
+
+5. Weight explanation
+
+Explain that users must enter the actual resistance they used.
+
+Support:
+
+- Barbell weight.
+- Dumbbell weight.
+- Machine weight.
+- Bodyweight exercises.
+- Added resistance.
+- Assisted exercises where supported.
+
+For dumbbells, explicitly show whether the displayed weight means weight per dumbbell or combined weight.
+
+Use one consistent convention throughout Flutter and backend calculations.
+
+Never assume actual weight equals prescribed weight.
+
+6. RPE explanation
+
+Introduce RPE as a 1–10 effort scale.
+
+Use these beginner-friendly descriptions:
+
+- 1–2: Extremely easy.
+- 3–4: Easy.
+- 5–6: Moderate.
+- 7: Challenging.
+- 8: Very challenging; approximately two more repetitions possible.
+- 9: Extremely challenging; approximately one more repetition possible.
+- 10: Maximum effort; no additional repetition possible.
+
+Explain that RPE describes how difficult the set felt, not how good the workout was.
+
+Make RPE optional.
+
+Allow users to select a number with a clear description rather than requiring them to understand the terminology immediately.
+
+Do not automatically assign an RPE when the user leaves it blank.
+
+7. Tempo education
+
+Tempo must be explained using the actual tempo assigned to the exercise.
+
+For a four-digit tempo code:
+
+1. First number: eccentric phase, usually lowering.
+2. Second number: pause at the stretched or bottom position.
+3. Third number: concentric phase, usually lifting.
+4. Fourth number: pause at the top or contracted position.
+
+Example: 2010
+
+- 2 seconds lowering.
+- 0 seconds bottom pause.
+- 1 second lifting.
+- 0 seconds top pause.
+
+Explain that this is approximately three seconds per repetition.
+
+Important:
+
+- Do not assume every exercise follows the same movement direction.
+- Respect exercise-specific movement phases.
+- Handle special tempo symbols or unsupported tempo formats safely.
+- Do not invent tempo values.
+- Display the tempo selected by the Workout Prescription Engine.
+- Tempo is an instruction for the user, not a field they must manually choose during normal logging.
+
+8. Exercise-specific instructions
+
+Each exercise should have accessible instructions where catalog data supports them.
+
+Show:
+
+- Exercise name.
+- Equipment required.
+- Starting position.
+- How to perform the movement.
+- Important technique cues.
+- Relevant safety guidance.
+- Prescribed tempo and how to follow it.
+
+Reuse existing exercise descriptions and media.
+
+Do not invent exercise instructions or claim that an exercise has a video when no video exists.
+
+If instructional media is unavailable, provide available text instructions or a clear fallback.
+
+9. User-friendly workout logging
+
+Keep the existing set-by-set logging interface.
+
+For each set, display:
+
+- Prescribed reps or duration.
+- Actual reps or duration input.
+- Actual weight input where applicable.
+- Optional RPE.
+- Assigned tempo.
+- Set completion status.
+
+Add concise help actions without overcrowding the screen.
+
+Allow users to save partial progress and resume workouts.
+
+10. Design requirements
+
+- Follow the existing Gymenstic Flutter design system.
+- Use clear labels and beginner-friendly descriptions.
+- Use expandable help panels, tooltips or small dialogs.
+- Avoid showing long explanations by default.
+- Make help accessible on mobile and web.
+- Keep the main logging actions prominent.
+- Ensure users can access help without losing entered performance data.
+
+11. Implementation requirements
+
+Inspect the existing:
+
+- "workout_log_screen.dart"
+- "workout_log_models.dart"
+- Exercise catalog models.
+- Workout preview and prescription models.
+- Existing exercise instruction and media fields.
+
+Reuse existing data and components.
+
+Do not introduce unnecessary database tables or duplicate exercise descriptions.
+
+Do not change progression calculations or workout prescription rules as part of this task.
+
+12. Testing
+
+Verify:
+
+- First-workout introduction.
+- Reopening the guide.
+- Reps, sets, weight and RPE explanations.
+- Tempo interpretation for supported formats.
+- Different exercise types.
+- Exercises without instructional media.
+- Help panels while logging data.
+- Mobile and web layouts.
+- Saving and resuming workouts without losing entries.
+
+Run relevant Flutter tests and checks.
+
+Final report
+
+List:
+
+1. Features implemented.
+2. Files modified.
+3. Existing data reused.
+4. Any missing exercise instruction or media coverage.
+5. Tests executed and results.
+
+Implement the feature in the existing application. Do not stop at a design proposal.
+
+
+
+
 Gymenstic — Complete Weekly Workout Execution & Daily Performance Logging
 
 We have implemented the Workout Prescription Engine and Hybrid Progression Engine.
