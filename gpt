@@ -1,3 +1,201 @@
+GYMENSTIC – FIX TRAINER DISCOVERY, DUPLICATE PROFILES AND REQUEST STATUS BUG
+
+The Find a Trainer screen has incorrect behaviour.
+
+Observed problems:
+
+1. I registered only one trainer account, named Testtrainer, but multiple other trainer profiles appear in the trainer discovery list.
+2. Multiple profiles have similar or duplicate names.
+3. After requesting one specific trainer, the UI displays "Request pending" on every trainer card.
+4. The pending request status should apply only to the specific trainer requested by the currently logged-in user.
+
+Fix the actual frontend, backend and database logic. Do not simply hide the problem in the UI.
+
+1. Investigate where trainer profiles come from
+
+Inspect:
+
+- Trainer discovery frontend component.
+- Trainer listing API.
+- Trainer profile database tables.
+- Trainer registration and profile creation.
+- Database seed files.
+- Demo and fallback data.
+- Any hardcoded trainer arrays.
+- Test accounts and integration-test records.
+
+Determine the exact source of every trainer shown.
+
+Do not assume all profiles are real registered trainers.
+
+2. Remove hardcoded and unintended demo profiles
+
+The trainer discovery page must display actual persisted trainer profiles.
+
+Requirements:
+
+- Do not use hardcoded trainer arrays.
+- Do not use fake trainer profiles as fallback data.
+- Do not automatically generate trainers when the page loads.
+- Do not create duplicate trainer profiles during registration.
+- Do not display incomplete or invalid trainer records as publicly available trainers.
+- Display only trainers whose profiles meet the required publication or completeness criteria.
+
+If old test accounts or seed records exist, identify them.
+
+Do not delete legitimate trainer accounts or reset the database.
+
+Keep legitimate test data intact unless an explicit cleanup is approved.
+
+3. Fix trainer profile duplication
+
+Investigate whether:
+
+- Trainer registration creates more than one profile.
+- Profile setup submits duplicate requests.
+- Multiple trainer records are created for one authenticated account.
+- Trainer discovery joins produce duplicate rows.
+- Seed data creates duplicate profiles.
+
+Enforce one trainer profile per trainer account.
+
+Use the authenticated account ID as the ownership reference.
+
+Use proper database constraints and backend validation where necessary.
+
+If joins are causing duplicate results, correct the query rather than hiding duplicates with frontend filtering.
+
+4. Fix request status mapping
+
+This is the critical bug.
+
+Currently, requesting one trainer appears to make every trainer card display "Request pending".
+
+Fix the request status so it is specific to:
+
+- Current authenticated user ID.
+- Requested trainer ID.
+- Specific trainer request record.
+
+Each trainer card must retrieve its own request status.
+
+For example:
+
+User A requests Trainer X.
+
+Expected:
+
+Trainer X → Request pending.
+
+Trainer Y → Request trainer.
+
+Trainer Z → Request trainer.
+
+Trainer W → Request trainer.
+
+A pending request for Trainer X must never change the UI status of Trainer Y, Z or W.
+
+5. Fix backend request queries
+
+Inspect the trainer request API and database query.
+
+The current user's trainer request status must be retrieved using the correct user-trainer relationship.
+
+Use the equivalent of:
+
+- current_user_id = authenticated user.
+- trainer_id = specific trainer card.
+- request_status = status for that exact relationship.
+
+Do not retrieve one global pending status and apply it to every trainer.
+
+Do not identify trainers by display name. Use stable database IDs.
+
+Make sure request creation stores the correct user ID and trainer ID.
+
+6. Enforce one active trainer per user
+
+A user can have only one active trainer.
+
+However, this does not mean a pending request to one trainer should automatically mark every other trainer as pending.
+
+Implement the following distinction:
+
+- No pending request and no active trainer: user can request an available trainer.
+- Pending request to Trainer X: only Trainer X shows Request pending.
+- Active relationship with Trainer X: Trainer X shows Active trainer.
+- While Trainer X is active, other trainers should not be requestable.
+- Rejected or terminated requests must show the appropriate state.
+
+Enforce active trainer restrictions in the backend.
+
+Handle simultaneous requests safely.
+
+7. Correct frontend trainer cards
+
+Each trainer card must independently display the correct state:
+
+- Request trainer.
+- Request pending.
+- Active trainer.
+- Request rejected, if relevant.
+- Unavailable, if relevant.
+
+After requesting a trainer:
+
+- Update only that trainer's card.
+- Do not change other trainer cards.
+- Do not refresh all cards into pending state.
+- Preserve correct status after page refresh and login.
+
+8. Verify trainer request workflow
+
+Test with multiple actual trainer accounts and one user account.
+
+Scenario:
+
+1. Register Trainer A.
+2. Register Trainer B.
+3. Register Trainer C.
+4. Log in as User A.
+5. Open Find a Trainer.
+6. Verify all three actual trainer profiles appear once.
+7. Request Trainer B.
+8. Verify only Trainer B shows Request pending.
+9. Verify Trainers A and C still show Request trainer.
+10. Refresh the page.
+11. Verify the same statuses remain.
+12. Log in as Trainer B.
+13. Verify Trainer B receives the request.
+14. Accept the request.
+15. Log back in as User A.
+16. Verify Trainer B shows Active trainer and other trainers cannot be requested while this relationship remains active.
+
+Also test duplicate submissions and repeated clicks.
+
+9. Final requirements
+
+- Fix actual backend and frontend logic.
+- Use real database records.
+- Do not use mock trainer profiles.
+- Do not delete legitimate data.
+- Do not reset the database.
+- Preserve existing authentication and trainer onboarding.
+- Enforce correct ownership and request permissions.
+- Verify database IDs and request relationships.
+- Report the root cause of both issues.
+- Report the files and database changes made.
+- Report actual test results.
+
+EXPECTED RESULT:
+
+The Find a Trainer page displays legitimate registered trainers without duplicate profiles. When a user requests one trainer, only that trainer's card shows "Request pending". All other trainer cards retain their correct independent status.
+
+
+
+
+
+
 FIX GYMENSTIC TRAINER PROFILE SETUP – BACKEND 404 ERRORS
 
 The Trainer Profile Setup is currently failing.
