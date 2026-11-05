@@ -1,3 +1,441 @@
+Gymenstic — Complete User Journey, UI/UX and Workflow Implementation
+
+Build and connect the complete Gymenstic user-facing application experience, starting from registration and login and continuing through onboarding, dashboard, workout planning, workout execution, Analytics, Profile and Logout.
+
+This is an end-to-end UI/UX and workflow implementation.
+
+IMPORTANT: Do not treat this as only a Workout Execution screen improvement.
+
+The goal is to ensure that a user can enter Gymenstic, create an account, complete onboarding, access their dashboard, perform workouts, log performance, review progress and manage their account through one consistent application flow.
+
+1. First inspect the existing application
+
+Before implementation, inspect:
+
+- Flutter frontend structure.
+- Backend APIs and services.
+- MySQL database schema.
+- Authentication and session management.
+- Registration and login screens.
+- Onboarding screens and profile persistence.
+- Workout Generator and Goal Mapping Engine.
+- Workout plans and scheduling.
+- Workout execution and performance logging.
+- Progression Engine.
+- Analytics implementation.
+- Profile and settings.
+- Existing routes and navigation.
+
+Reuse existing functionality, models, services, database structures and APIs.
+
+Do not create duplicate systems.
+
+Identify existing bugs and incomplete flows before modifying anything.
+
+2. Welcome and authentication
+
+Create or improve the initial welcome screen.
+
+Display:
+
+- Gymenstic branding.
+- Short introduction.
+- Login option.
+- Registration option.
+
+Registration
+
+Provide a complete registration experience with:
+
+- Required user details.
+- Email validation.
+- Password validation.
+- Password confirmation, if supported.
+- Clear validation and error messages.
+- Successful registration feedback.
+
+Use the existing authentication backend.
+
+Login
+
+Provide:
+
+- Email/username field according to the existing authentication implementation.
+- Password field.
+- Show/hide password.
+- Login action.
+- Loading state.
+- Invalid credentials feedback.
+- Session initialization.
+
+Support existing demo mode where applicable without replacing real authentication.
+
+Authentication routing
+
+- Unauthenticated users should access welcome, registration and login.
+- Newly registered users should proceed to onboarding if their profile is incomplete.
+- Existing users with completed onboarding should proceed to the User Dashboard.
+- Returning authenticated users should not be forced through onboarding again unnecessarily.
+- Logout should clear the appropriate session and return to the welcome/login flow.
+
+Do not hardcode user IDs or bypass authentication.
+
+3. User onboarding
+
+Create a clear, guided onboarding experience using existing onboarding fields.
+
+Include applicable information such as:
+
+- Personal details.
+- Fitness goals.
+- Primary and secondary goals.
+- Training experience.
+- Workout preferences.
+- Available equipment.
+- Training frequency.
+- Session duration preferences.
+- Current injuries, pain or physical limitations.
+- Affected areas and difficult movements.
+
+Use existing Goal Mapping and restriction logic.
+
+Provide:
+
+- Clear progress indication.
+- Previous and Continue navigation.
+- Required-field validation.
+- Review of entered details.
+- Successful profile persistence.
+
+Fix the existing profile-not-found onboarding issue if still present.
+
+Ensure the authenticated or demo user has a consistent profile before onboarding is saved.
+
+Do not discard previously entered information when navigating between onboarding steps.
+
+4. User Dashboard
+
+Create the main home screen after successful onboarding.
+
+Display:
+
+- Personalized greeting.
+- User profile entry point.
+- Today's workout.
+- Start Workout action.
+- Weekly completed workouts.
+- Training duration.
+- Workout consistency.
+- Current fitness goals.
+- Weekly workout schedule.
+- Compact progression snapshot.
+- Quick navigation to Workouts, Analytics and Profile.
+
+All statistics must come from actual user records.
+
+Provide helpful empty states when a user has not completed any workouts.
+
+5. Workout plan and scheduling
+
+Allow users to:
+
+- View their weekly workout plan.
+- View training and rest days.
+- Open workout details.
+- See exercises in the prescribed order.
+- Review sets, reps, rest and tempo prescriptions.
+- Review equipment requirements.
+- Start a scheduled workout.
+
+Use the existing Workout Generator and scheduling logic.
+
+Do not create another workout generation engine or scheduling system.
+
+6. Workout overview
+
+Before a workout starts, display:
+
+- Workout name.
+- Training focus.
+- Scheduled date.
+- Estimated duration.
+- Total exercises.
+- Exercise list.
+- Prescribed sets and rep ranges.
+- Equipment summary, where available.
+
+Provide a prominent Start Workout button.
+
+7. Workout execution
+
+Create a professional and easy-to-use workout execution screen.
+
+Display:
+
+- Workout name.
+- Current exercise number.
+- Total exercise count.
+- Overall workout progress.
+- Current workout status.
+
+Exercise information
+
+For each exercise, display:
+
+- Exercise name.
+- Equipment required.
+- Exercise-specific instructions.
+- Readable tempo explanation.
+- Safety and technique notes where available.
+
+Use the existing exercise catalog.
+
+Where instructions are missing, use a deterministic, manually curated dataset for supported exercises.
+
+Do not invent equipment requirements.
+
+If information is missing, show an honest fallback.
+
+Tempo
+
+Display tempo as readable text.
+
+Example:
+
+2–0–1–0
+
+Lower for 2 seconds, pause for 0 seconds, lift for 1 second, pause for 0 seconds.
+
+Use the existing tempo convention.
+
+Tempo belongs in the exercise information section, not the set logging form.
+
+Do not remove tempo from database records, prescriptions or internal calculations.
+
+Set performance logging
+
+Support:
+
+- Actual reps.
+- Actual weight where applicable.
+- Assistance/resistance where applicable.
+- Actual RPE if supported.
+- Pain or difficulty reporting.
+- Technique flags where supported.
+
+Respect exercise type:
+
+- Rep-based exercises require actual reps.
+- Timed exercises require actual duration.
+- Bodyweight exercises should not require external weight.
+- Unilateral exercises should explain whether reps are entered per side.
+
+Do not request irrelevant inputs.
+
+Set completion and rest
+
+When a user completes a set:
+
+1. Validate inputs.
+2. Save the actual performance.
+3. Update the completed-set indicator.
+4. Start the prescribed rest timer when appropriate.
+5. Allow the user to skip rest.
+6. Continue to the next set.
+
+Prevent duplicate submissions.
+
+Preserve entered values if saving fails.
+
+Exercise navigation
+
+Provide previous and next exercise navigation.
+
+Prevent accidental loss of unsaved data.
+
+Allow review of completed exercises without duplicating logged records.
+
+8. Workout completion and summary
+
+When the workout is finished, display:
+
+- Workout name.
+- Total duration.
+- Completed exercises.
+- Completed sets.
+- Total reps or duration where meaningful.
+- Training volume where reliably calculable.
+- Skipped or incomplete exercises.
+
+Provide a Finish Workout action.
+
+Mark the workout complete only after successful persistence.
+
+Support interrupted workouts and resumption where the existing architecture allows it.
+
+9. Analytics and Progression
+
+Connect the Analytics page to actual completed workout performance data.
+
+Display:
+
+- Completed workout history.
+- Training consistency.
+- Training volume trends.
+- Strength/performance trends.
+- Workout duration trends.
+- Exercise progression status.
+- Progression history.
+- Previous and proposed loads.
+- Reasons for progression decisions.
+
+Use the existing Progression Engine's stored decisions.
+
+Do not duplicate progression calculations in Analytics or Dashboard.
+
+Distinguish insufficient data, maintaining, progressing, paused and review-required states.
+
+10. Profile and settings
+
+Provide a profile screen with:
+
+- Personal details.
+- Fitness goals.
+- Experience level.
+- Equipment preferences.
+- Training preferences.
+- Physical restrictions and limitations, where supported.
+- Account settings.
+- Logout.
+
+Allow profile updates through existing backend services.
+
+Do not silently change existing workout prescriptions when profile information changes. Use the application's existing regeneration/update rules.
+
+11. Navigation and application structure
+
+Create consistent navigation across the application.
+
+Recommended main navigation:
+
+- Home.
+- Workouts.
+- Analytics.
+- Profile.
+
+Ensure every navigation item works.
+
+Provide appropriate back navigation and route protection.
+
+Do not introduce duplicate screens or conflicting routes.
+
+Maintain a consistent Gymenstic visual design throughout.
+
+12. UI/UX standards
+
+The complete application should be:
+
+- Modern and professional.
+- Responsive on mobile and web.
+- Easy to understand for beginner and experienced users.
+- Consistent in typography, spacing, colors and components.
+- Clear about workout progress and next actions.
+- Accessible with readable text and appropriate contrast.
+
+Implement:
+
+- Loading states.
+- Empty states.
+- Validation states.
+- Success feedback.
+- Error states.
+- Appropriate confirmation dialogs for important actions.
+
+Avoid overcrowded screens.
+
+13. Data integrity and architecture
+
+Use the existing backend and database as the source of truth.
+
+Ensure:
+
+- All user data is scoped to the correct authenticated user.
+- Demo mode remains consistent if enabled.
+- Registration and login use the existing authentication implementation.
+- Profiles are initialized and persisted correctly.
+- Onboarding data is retained.
+- Workout performance is persisted.
+- Analytics uses actual completed workout records.
+- Progression uses the same performance records.
+- Duplicate submissions are prevented.
+
+Do not create duplicate workout logs, progression systems or analytics calculations.
+
+14. Strict implementation constraints
+
+- No LLM.
+- No RAG.
+- No AI.
+- No external AI APIs.
+- All workout generation and progression must remain deterministic.
+- All analytics must use deterministic calculations.
+- No fictional user statistics.
+- No hardcoded user IDs.
+- No exercise images in this phase.
+- Do not change approved workout prescription rules unnecessarily.
+
+15. End-to-end testing
+
+Test the entire journey:
+
+1. Open the application.
+2. Register a new user.
+3. Validate registration.
+4. Log in.
+5. Complete onboarding.
+6. Save the profile.
+7. Verify the User Dashboard.
+8. Open the weekly workout plan.
+9. Review workout details.
+10. Start a workout.
+11. Review exercise instructions and equipment.
+12. Log actual set performance.
+13. Complete rest periods.
+14. Navigate between exercises.
+15. Finish the workout.
+16. Verify saved workout history.
+17. Verify Analytics updates.
+18. Verify Progression receives the logged performance.
+19. Open and update Profile.
+20. Log out.
+21. Verify that protected screens are no longer accessible.
+22. Log in again and verify the user's data is retained.
+
+Also test demo mode if it is part of the existing application.
+
+16. Final implementation report
+
+Report:
+
+- Existing functionality reused.
+- Files created and modified.
+- Backend changes.
+- Database changes.
+- Authentication and navigation changes.
+- Onboarding persistence fixes.
+- Workout execution changes.
+- Analytics and Progression integration.
+- End-to-end tests actually executed.
+- Outstanding bugs and incomplete functionality.
+
+Implement the complete user journey within the existing Gymenstic architecture.
+
+Do not perform unrelated refactoring. Do not claim tests passed unless they were actually executed.
+
+
+
+
+
 Gymenstic — Improve Workout Execution Exercise Details and Set Logging UI
 
 Improve the existing Workout Execution screen based on the current UI.
