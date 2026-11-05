@@ -1,3 +1,144 @@
+Implement the Gymenstic Analytics Page with integrated Progression Status & History.
+
+First inspect the existing Flutter application, backend, MySQL schema, workout logging flow, Progression Engine, and Analytics implementation. Reuse the existing architecture, models, APIs, database tables, UI conventions, and navigation wherever possible. Do not create duplicate systems.
+
+1. Analytics page
+
+Build or update the Analytics page to include:
+
+- Total completed workouts
+- Workout consistency and frequency
+- Total training volume
+- Average workout duration
+- Strength/performance trends over time
+- Reps and sets completed
+- Training volume trends
+- Workout duration trends
+
+Use actual completed workout records. Exclude incomplete, abandoned, or invalid sessions where appropriate.
+
+2. Progression status inside Analytics
+
+Integrate the existing Progression Engine results into Analytics.
+
+Show exercise counts for:
+
+- Progressing
+- Maintaining
+- Needs review
+- Paused
+- Insufficient data
+
+These statuses must come from actual progression engine decisions and available evidence. Do not invent statuses or classify exercises without sufficient logged data.
+
+3. Exercise progression history
+
+Provide a detailed, filterable history for each exercise, showing:
+
+- Exercise name
+- Date of completed workout
+- Previous working weight
+- Actual logged working weight
+- Prescribed reps and actual completed reps
+- Sets completed
+- RPE, if available
+- Technique and pain/symptom flags, if available
+- Progression decision
+- Proposed next weight, if applicable
+- Reason for the decision
+
+Allow users to view progression history by exercise and date range.
+
+4. Progression decision explanations
+
+Display understandable explanations for decisions such as:
+
+- Increase load: explain which progression criteria were satisfied.
+- Maintain: explain what criteria were not yet satisfied.
+- Needs review: explain what requires review.
+- Paused: explain the safety reason.
+- Insufficient data: explain that more completed and logged workouts are needed.
+
+Do not display a proposed load as an approved increase if the existing engine requires coach review.
+
+5. Shared data architecture
+
+Analytics and Progression must consume the same source of truth:
+
+- workout_logs
+- session_exercise_logs
+- per-set performance logs
+- prescribed_sets
+- progression_rules
+- progression_history
+
+Use the actual table and model names found in the project; the names above are references from the existing database design and must be verified.
+
+Analytics is responsible for historical reporting and trends.
+
+Progression is responsible for evaluating performance and making progression decisions.
+
+Do not duplicate progression calculations inside Analytics. Read the existing progression engine's persisted decisions and history.
+
+6. Charts and presentation
+
+Create clean, mobile-friendly charts and summaries.
+
+Include useful date filters, exercise filters, clear empty states, loading states, and error states.
+
+When users have no completed workouts, show a helpful message explaining that analytics will become available after they complete and log workouts.
+
+Avoid misleading charts and percentages when there is insufficient data.
+
+7. Next workout connection
+
+Inspect how progression decisions currently affect the next generated workout.
+
+Ensure the Analytics page displays the latest progression decision and proposed next prescription consistently with the existing engine.
+
+Do not implement a second progression mechanism.
+
+8. Deterministic implementation constraints
+
+IMPORTANT:
+
+- Absolutely NO LLM.
+- NO RAG.
+- NO AI.
+- NO external AI APIs.
+- All analytics calculations must be deterministic.
+- All progression statuses and explanations must come from deterministic business rules and stored engine decisions.
+- Do not generate fictional user performance data.
+- Do not use seed/demo records as real user progress.
+- Respect user-specific data isolation and authentication if already implemented.
+
+9. Safety and data integrity
+
+Preserve progression safety checks, including pain/symptom flags, technique issues, experience-level rules, equipment increment limits, and coach-review requirements.
+
+Do not automatically increase weights based on elapsed time or calendar schedules.
+
+Do not change the approved progression rules without identifying the impact.
+
+10. Final validation
+
+After implementation, report:
+
+1. Existing components and services reused.
+2. Files created or modified.
+3. Database tables and APIs used.
+4. How Analytics obtains progression history.
+5. How the latest progression decision connects to the next workout.
+6. How empty and insufficient-data states work.
+7. Any missing backend functionality or schema gaps.
+8. Tests performed and their results.
+
+Implement the complete integration within the existing project architecture. Avoid unnecessary refactoring or unrelated changes.
+
+
+
+
+
 Gymenstic — Basic User and Trainer Registration & Login
 
 Implement a simple authentication system for Gymenstic with two account types: User (Member) and Trainer.
