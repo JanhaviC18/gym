@@ -1,3 +1,558 @@
+Gymenstic — Complete Progression Engine Implementation, Next Scheduled Workout Integration & Analytics
+
+Project Objective
+
+Implement a complete, deterministic Progression Engine workflow in Gymenstic.
+
+The objective is to connect actual workout performance logging with progression evaluation, user-facing progression status, progression history, Analytics, User Dashboard and the next scheduled workout prescription.
+
+The Progression Engine must help users understand:
+
+- How their exercise performance is changing.
+- Whether they are eligible to progress.
+- Why a progression decision was made.
+- What they should expect in their next workout.
+- Which weight, sets and repetitions they should perform when they repeat an exercise.
+
+CRITICAL REQUIREMENT: Progression must not stop at displaying recommendations in Analytics or progression history. Approved progression changes must flow into the user's next applicable scheduled workout and be clearly visible when they open it.
+
+The user should never have to remember a recommendation from Analytics and manually change their workout weight.
+
+All progression calculations and decisions must be deterministic.
+
+No LLM, no RAG, no AI, and no external AI APIs.
+
+---
+
+1. Inspect the Existing Progression Engine
+
+Before implementation, inspect the existing Flutter application, backend, MySQL schema, workout logging implementation, progression services, progression rules, progression history and Workout Generator.
+
+Inspect the following existing database structures and verify their actual relationships:
+
+- progression_rules
+- progression_history
+- workout_logs
+- session_exercise_logs
+- Per-set performance records
+- prescribed_sets
+- Exercise catalog
+- Workout prescription models
+- Existing progression services and APIs
+
+Inspect the seeded progression rules for:
+
+- Beginner.
+- Intermediate.
+- Advanced.
+- Returning-to-training users.
+- Qualifying workout exposures.
+- Rep progression criteria.
+- RPE thresholds.
+- Equipment increment limits.
+- Pain and technique safety checks.
+- Coach-review requirements.
+
+IMPORTANT:
+
+Existing seeded rules may be marked draft or require coach review. Do not assume they are approved for production.
+
+Reuse the existing architecture and database structures wherever possible.
+
+Do not create a second progression system.
+
+Do not invent new progression thresholds or silently override existing rules.
+
+2. Performance Logging Integration
+
+Ensure the existing workout execution flow records actual user performance.
+
+Relevant performance data includes:
+
+- User ID.
+- Exercise ID.
+- Workout/session ID.
+- Set number.
+- Prescribed repetitions or duration.
+- Actual repetitions or duration.
+- Actual load.
+- Assistance/resistance where applicable.
+- Actual RPE, when provided.
+- Technique flags.
+- Pain or symptom flags.
+- Completion status.
+- Timestamp.
+
+Respect different exercise types:
+
+- Bodyweight exercises.
+- Timed exercises.
+- Unilateral exercises.
+- Machine exercises.
+- Free-weight exercises.
+
+Do not require irrelevant inputs.
+
+The Progression Engine must evaluate actual logged performance, not prescribed performance used as a substitute.
+
+3. Deterministic Progression Evaluation
+
+Implement or complete the existing progression evaluation service.
+
+For each exercise, evaluate:
+
+1. User experience level.
+2. Primary training goal where applicable to the configured rule.
+3. Exercise-specific progression configuration.
+4. Previous qualifying workout exposures.
+5. Actual completed repetitions or duration.
+6. Prescribed repetition range.
+7. RPE threshold, where configured.
+8. Technique feedback.
+9. Pain or symptom flags.
+10. Available equipment increments.
+11. Existing coach-review requirements.
+
+Apply the configured rule resolution and evaluation logic deterministically.
+
+Do not use calendar-only progression.
+
+Do not increase weight merely because a user completed a workout.
+
+Beginner progression example
+
+If the approved beginner rule requires two qualifying exposures, all working sets reaching the upper rep target, acceptable RPE, good technique and no pain flags:
+
+- Evaluate the first exposure.
+- Store the result.
+- Evaluate the second exposure.
+- Confirm all required criteria.
+- Check the permitted equipment increment.
+- Propose progression only when all required conditions are satisfied.
+
+This is an illustrative example of the existing rule design. Use the actual configured rules and thresholds in the database.
+
+4. Progression Decision Statuses
+
+Support these user-facing statuses:
+
+- Progressing.
+- Maintaining.
+- Needs review.
+- Paused.
+- Insufficient data.
+
+Use existing decision values wherever available and map them consistently to user-facing labels.
+
+Each progression decision must contain:
+
+- Exercise.
+- User.
+- Previous prescription.
+- Actual performance evidence.
+- Proposed prescription, when applicable.
+- Decision.
+- Decision reason.
+- Criteria snapshot.
+- Timestamp.
+- Review/approval status.
+
+Do not create misleading statuses when there is insufficient evidence.
+
+5. Safety and Coach-Review Requirements
+
+Preserve existing safety rules.
+
+- If pain or relevant symptoms are reported, apply the configured safety response.
+- If technique is flagged as poor, do not automatically progress.
+- Respect experience-specific rules.
+- Respect equipment increment caps.
+- Do not automatically increase load when coach review or approval is required.
+
+A proposed increase and an approved increase must be treated as different states.
+
+Only approved, eligible changes may affect the next workout prescription.
+
+Never remove or weaken existing safety restrictions.
+
+6. Progression History
+
+Persist every meaningful progression decision using the existing progression history architecture.
+
+Record:
+
+- Previous load.
+- Proposed load.
+- Previous rep range.
+- Proposed rep range.
+- Actual logged performance.
+- Decision.
+- Reason.
+- Criteria snapshot.
+- Review status.
+- Date and time.
+
+Avoid duplicate history records when the same workout is processed more than once.
+
+Ensure historical decisions remain unchanged when future workout prescriptions change.
+
+7. After-Workout Progression Feedback
+
+After a workout is completed, show a clear performance summary.
+
+For each relevant exercise, display:
+
+- Completed sets.
+- Actual reps or duration.
+- Actual load where applicable.
+- RPE where available.
+- Current progression status.
+- Whether additional qualifying exposures are needed.
+
+Use understandable messages selected deterministically from actual engine decisions.
+
+Examples:
+
+- "Good work! Keep training with your current weight."
+- "One more qualifying workout is needed before progression can be evaluated."
+- "Your progression criteria have been satisfied. The proposed increase requires review."
+- "Progression is paused because a safety concern was reported."
+
+Do not promise a weight increase before the engine has completed its evaluation.
+
+8. Analytics Integration
+
+Integrate the Progression Engine results into the existing Analytics page.
+
+Display:
+
+- Progressing exercises.
+- Maintaining exercises.
+- Needs review.
+- Paused exercises.
+- Insufficient-data exercises.
+
+Provide exercise-specific progression history.
+
+For each exercise, show:
+
+- Current prescription.
+- Previous performance.
+- Latest performance.
+- Progression status.
+- Proposed next prescription, if available.
+- Decision explanation.
+- Review status.
+
+Allow filtering by exercise and date range where supported.
+
+Do not independently calculate progression inside Analytics.
+
+Analytics must read stored decisions from the Progression Engine.
+
+Ensure historical performance and decisions are not changed by future prescription updates.
+
+9. User Dashboard Progression Snapshot
+
+Add a compact progression summary to the User Dashboard.
+
+Show:
+
+- Number of progressing exercises.
+- Number maintaining.
+- Number needing review.
+- Number paused.
+- A small number of recent progression updates.
+
+Provide navigation to the full progression history in Analytics.
+
+Only display information belonging to the authenticated user.
+
+10. CRITICAL — Connect Progression Decisions to the Next Scheduled Workout
+
+This is one of the most important parts of the entire implementation.
+
+The Progression Engine must not only display recommendations in Analytics and progression history.
+
+It must connect approved progression changes to the user's next applicable scheduled workout.
+
+Required workflow
+
+1. User completes a workout and logs actual performance.
+2. Progression Engine evaluates the logged performance.
+3. Engine stores the decision and progression history.
+4. If the decision qualifies for an increase, check applicable approval requirements.
+5. Only after approval, update the next eligible workout prescription for that user and exercise.
+6. When the user opens that upcoming workout, display the updated prescription automatically.
+
+A. Next workout progression update card
+
+When an approved progression change exists, show a visible progression update card in:
+
+- Upcoming workout overview.
+- Individual exercise details screen.
+
+Display:
+
+- Exercise name.
+- Previous weight or prescription.
+- New approved weight or prescription.
+- Updated sets and rep range, where applicable.
+- A short explanation of why it changed.
+- A clear label indicating that this is an updated prescription.
+
+Illustrative example:
+
+Dumbbell Bench Press
+
+Previous: 10 kg
+
+New prescription: 12 kg
+
+Sets: 3
+
+Reps: 8–12
+
+"Your previous workout performance satisfied the approved progression criteria. Your next prescription has been updated."
+
+This is only an example. Use actual stored data and approved decisions.
+
+B. Decision handling
+
+- Approved increase: Apply the new prescription to the next eligible workout.
+- Pending review: Display the proposed change as pending approval, but do not change the actual prescription.
+- Maintaining: Retain the current prescription.
+- Paused: Preserve safety restrictions.
+- Needs review: Follow the existing review workflow.
+- Insufficient data: Retain the current prescription.
+
+C. Find the correct upcoming workout
+
+Inspect how the existing Workout Generator and scheduling system identify upcoming workouts.
+
+Ensure the progression update is applied to the next applicable scheduled exercise prescription for that user.
+
+Do not blindly update every future workout containing the same exercise.
+
+Consider:
+
+- Upcoming workout date.
+- Workout status.
+- Exercise ID.
+- User ID.
+- Existing prescription.
+- Whether the workout has already started.
+- Whether its prescription has already been locked or used.
+
+Apply the progression change only to the appropriate eligible upcoming prescription.
+
+If the workout is already completed, never modify it.
+
+If an upcoming workout is already in progress, do not silently change the prescription being performed.
+
+Handle already-generated future workouts without overwriting unrelated exercise prescriptions.
+
+D. Persistence
+
+The approved prescription update must survive:
+
+- Application reload.
+- User logout and login.
+- Navigation away from and back to the workout.
+- Backend restart.
+
+Use persistent backend/database records as the source of truth.
+
+Do not rely only on frontend state.
+
+E. Next workout experience
+
+When the user opens their next applicable workout:
+
+- Show the current approved exercise prescription.
+- Show the previous prescription where a progression update exists.
+- Clearly identify the updated prescription.
+- Display the reason for the change.
+- Use the updated prescription when the user starts workout execution.
+
+The user should never need to remember a recommendation from Analytics or manually enter the new weight.
+
+11. Data Integrity and Prescription Management
+
+Preserve the original workout history and previous prescriptions.
+
+Requirements:
+
+- Never retroactively modify completed workout prescriptions.
+- Update only the appropriate upcoming prescription.
+- Avoid applying the same progression decision twice.
+- Keep changes scoped to the correct user and exercise.
+- Ensure the updated prescription survives application reloads.
+- Ensure the Workout Generator respects approved updated prescriptions.
+- Keep Analytics progression history consistent with the next workout.
+- Preserve unrelated exercises in an existing workout.
+- Preserve previous and new prescription values for auditing.
+- Prevent duplicate application when the same decision is processed repeatedly.
+
+Use appropriate transaction handling and idempotency protection.
+
+If the existing schema needs an extension, propose the smallest justified database change and explain why it is required.
+
+Do not create unnecessary duplicate tables.
+
+12. Progression Engine Architecture
+
+Maintain a single source of truth.
+
+Required data flow:
+
+Workout Generator
+→ Workout Execution
+→ Workout Performance Logs
+→ Progression Engine
+→ Progression History
+→ Approval Check
+→ Approved Next Prescription
+→ Next Scheduled Workout
+→ Workout Execution
+
+Analytics and User Dashboard read the stored progression results.
+
+Do not implement independent progression calculations in multiple frontend screens.
+
+Keep progression evaluation and prescription updates in the appropriate backend services.
+
+13. User Experience
+
+Make progression understandable to ordinary gym users.
+
+Avoid exposing technical database terms.
+
+Explain:
+
+- What the current status means.
+- What the user achieved.
+- Why the engine made the decision.
+- Whether an increase is proposed, pending or approved.
+- What weight and repetitions the user should use next.
+- What the user should do if progression is paused.
+
+Provide:
+
+- Loading states.
+- Empty states.
+- Error states.
+- Insufficient-data states.
+- Clear success feedback.
+- Pending-review indicators.
+
+Do not show fictional examples as actual user performance.
+
+14. Deterministic Implementation Constraints
+
+STRICT REQUIREMENTS:
+
+- No LLM.
+- No RAG.
+- No AI.
+- No external AI APIs.
+- No AI-generated workout decisions.
+- All progression calculations must use deterministic business rules.
+- No calendar-only increases.
+- No invented performance data.
+- No bypassing coach-review requirements.
+- No weakening safety checks.
+- No automatic application of unapproved proposed increases.
+
+15. Testing and Validation
+
+Test the following scenarios using controlled test data.
+
+Progression evaluation
+
+1. New user with insufficient performance history.
+2. Beginner completing the first qualifying exposure.
+3. Beginner completing the required second qualifying exposure.
+4. All working sets reaching the upper rep target.
+5. Some sets failing to reach the target.
+6. RPE exceeding the configured threshold.
+7. Technique issue reported.
+8. Pain or symptom reported.
+9. Equipment increment exceeding the configured cap.
+10. Coach review required.
+11. Approved progression change.
+12. Maintaining decision.
+13. Paused decision.
+14. Repeated processing of the same workout.
+15. User with insufficient logged performance.
+
+Next scheduled workout integration
+
+16. Approved progression change updates the correct upcoming workout.
+17. Unapproved proposed change does not update the actual prescription.
+18. Maintaining decision retains the current prescription.
+19. Paused decision preserves safety restrictions.
+20. Completed workouts remain unchanged.
+21. Already-started workouts are not silently modified.
+22. Unrelated exercises in the same workout remain unchanged.
+23. Updated prescription survives application reload.
+24. Updated prescription is used when the workout starts.
+25. Repeated processing does not apply the same change twice.
+
+Analytics and Dashboard
+
+26. Analytics displays the stored progression decision.
+27. Dashboard progression snapshot displays the correct statuses.
+28. Progression history displays previous and proposed prescriptions.
+29. User-specific data isolation works correctly.
+
+Verify:
+
+- Correct progression decision.
+- Correct decision reason.
+- Correct history persistence.
+- Correct approval status.
+- Correct upcoming prescription.
+- No duplicate decisions or updates.
+- No cross-user data leakage.
+- No unintended modification of completed workouts.
+- Correct Analytics and Dashboard display.
+
+Do not claim tests passed unless they were actually executed.
+
+16. Final Implementation Report
+
+After implementation, report:
+
+1. Existing progression functionality discovered.
+2. Rules reused and their approval status.
+3. Backend services created or modified.
+4. Database changes, if any.
+5. Workout logging integration.
+6. Progression decision logic.
+7. Progression history implementation.
+8. Dashboard integration.
+9. Analytics integration.
+10. Next scheduled workout integration.
+11. How approved changes are persisted.
+12. How pending coach-review changes are handled.
+13. How duplicate progression updates are prevented.
+14. Safety and coach-review handling.
+15. Tests actually executed and their results.
+16. Outstanding issues or rules requiring qualified review.
+
+Implement the complete feature within the existing Gymenstic architecture.
+
+Do not perform unrelated refactoring.
+
+Do not remove existing functionality.
+
+Do not claim implementation or testing is complete unless it has actually been completed and verified.
+
+
+
+
+
 Gymenstic — Complete User Journey, UI/UX and Workflow Implementation
 
 Build and connect the complete Gymenstic user-facing application experience, starting from registration and login and continuing through onboarding, dashboard, workout planning, workout execution, Analytics, Profile and Logout.
