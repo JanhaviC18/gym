@@ -1,3 +1,476 @@
+GYMENSTIC – TRAINER CLIENT WORKOUT PLANNING, GENERATION, SESSION EXECUTION AND PROGRESS MANAGEMENT
+
+Implement the complete trainer-side client workout management system in the existing Gymenstic application.
+
+The trainer must be able to manage every stage of an accepted client's training journey, including weekly scheduling, generated workout review, custom workout creation, workout editing, workout cancellation, training session execution and client progress uploads.
+
+Do not implement this as disconnected screens or mock data. Connect it to the existing database, backend APIs, workout generator, exercise catalogue, workout execution system, Analytics and Progression Engine.
+
+1. ACCEPTED CLIENT WORKOUT MANAGEMENT
+
+When a trainer accepts a user's request, create an active trainer-client relationship.
+
+Inside the trainer's My Clients section, each client must have a dedicated management area containing:
+
+- Client profile.
+- Fitness goals.
+- Experience level.
+- Fitness preferences.
+- Current workout plan.
+- Generated workout plans.
+- Assigned workout schedule.
+- Training sessions.
+- Workout history.
+- Performance history.
+- Progress analytics.
+- Trainer notes.
+
+Only the trainer assigned to that client may manage their workout plans and upload their progress.
+
+Enforce ownership and relationship permissions on the backend.
+
+2. WEEKLY WORKOUT PLANNER
+
+Build a weekly workout scheduling interface.
+
+The trainer must be able to select:
+
+- Monday through Sunday.
+- Workout days.
+- Rest days.
+- Workout types.
+- Exercises for each day.
+- Training date.
+- Training start time.
+- Training end time.
+- Training location/gym.
+
+Allow different workout types for different days.
+
+Examples:
+
+- Chest and Triceps.
+- Back and Biceps.
+- Legs.
+- Shoulders.
+- Cardio.
+- Core.
+- Full Body.
+- Mobility.
+- Rest.
+
+Allow trainers to create, edit and save weekly workout schedules.
+
+Allow schedules to be customized according to the client's fitness goals, experience level and availability.
+
+The trainer must be able to change the schedule without affecting completed workout history.
+
+Persist all changes in the database.
+
+3. SHOW EXISTING GENERATED WORKOUTS TO TRAINERS
+
+Integrate the existing Gymenstic Workout Generator with the trainer-client management system.
+
+When a workout is generated for a trainer-managed client, make the generated plan available to the assigned trainer for review.
+
+Display:
+
+- Workout name.
+- Workout dates.
+- Weekly schedule.
+- Workout days.
+- Rest days.
+- Exercises.
+- Equipment.
+- Sets.
+- Reps.
+- Prescribed weights.
+- Duration.
+- Rest periods.
+- Tempo where applicable.
+- Exercise instructions.
+- Safety notes.
+
+The trainer must be able to review the complete generated workout before assigning it.
+
+Provide these actions:
+
+- Approve and assign.
+- Edit and assign.
+- Cancel generated workout.
+- Create a completely new custom plan.
+
+Use appropriate workout plan statuses:
+
+- Generated.
+- Awaiting trainer review.
+- Approved.
+- Assigned.
+- Active.
+- Completed.
+- Cancelled.
+- Replaced.
+
+Do not automatically assign an unreviewed generated plan to a trainer-managed client.
+
+If a user is already trainer-managed, the trainer must have final control over the workout plan that becomes active.
+
+4. CANCEL OR REPLACE GENERATED WORKOUTS
+
+Allow the trainer to cancel a generated workout.
+
+When cancelled:
+
+- Mark the plan as cancelled.
+- Record the trainer who cancelled it.
+- Record the timestamp.
+- Preserve the original generated workout for historical reference.
+- Do not delete workout history or associated completed records.
+
+Allow the trainer to create a replacement plan.
+
+If an existing plan has already been assigned, clearly identify it as replaced or superseded when a replacement becomes active.
+
+Never modify completed workout records.
+
+5. CUSTOM WORKOUT PLAN CREATION
+
+Build a complete custom workout plan builder.
+
+The trainer must be able to create plans using the client's:
+
+- Primary goal.
+- Secondary goals.
+- Experience level.
+- Training preferences.
+- Available equipment.
+- Weekly availability.
+- Training schedule.
+
+Allow configuration of:
+
+Plan details:
+
+- Plan name.
+- Client.
+- Start date.
+- End date.
+- Weekly frequency.
+- Workout days.
+- Rest days.
+
+Exercise details:
+
+- Exercise selection from existing catalogue.
+- Equipment.
+- Sets.
+- Rep range.
+- Exact reps where required.
+- Prescribed weight.
+- Duration for timed exercises.
+- Rest period.
+- Tempo.
+- Instructions.
+- Safety notes.
+
+Allow the trainer to:
+
+- Add exercises.
+- Remove exercises.
+- Replace exercises.
+- Reorder exercises.
+- Edit prescriptions.
+- Copy a workout day.
+- Create different workouts for different days.
+- Edit the entire weekly routine.
+- Save drafts.
+- Publish and assign plans.
+
+Do not use AI or external AI APIs to generate these plans. Use existing deterministic workout generator functionality where appropriate and allow manual trainer configuration.
+
+6. WORKOUT ASSIGNMENT
+
+Once the trainer approves or creates a plan:
+
+- Save it to the database.
+- Assign it to the correct client.
+- Make it visible in the user's application.
+- Update the client's workout schedule.
+- Notify the user that a new workout plan has been assigned.
+- Display the effective start and end dates.
+
+Ensure the assigned plan is the current source of truth for the user's trainer-managed workouts.
+
+If the trainer changes a plan:
+
+- Preserve its previous version.
+- Record the change.
+- Update future eligible workouts.
+- Do not silently change workouts already in progress.
+- Never rewrite completed performance records.
+
+7. START WORKOUT SESSION
+
+Provide a Start Session action in the trainer's client workout management area.
+
+When the trainer starts a session:
+
+1. Validate the client and trainer relationship.
+2. Load the correct assigned workout.
+3. Load the exercises in their prescribed order.
+4. Create a session record.
+5. Mark the session as in progress.
+6. Allow the trainer to record performance during the session.
+
+Session statuses:
+
+- Scheduled.
+- In progress.
+- Completed.
+- Cancelled.
+- Missed.
+
+Prevent accidental duplicate session starts.
+
+Support safe handling of interrupted or partially completed sessions.
+
+8. TRAINER PERFORMANCE LOGGING
+
+During an active session, the trainer must be able to record each exercise and set.
+
+Support:
+
+- Prescribed weight.
+- Actual weight.
+- Actual reps.
+- Duration for timed exercises.
+- Sets completed.
+- RPE or difficulty.
+- Technique/form observations.
+- Pain or discomfort flags.
+- Trainer notes.
+
+Support exercises that use:
+
+- External weights.
+- Bodyweight.
+- Assisted resistance.
+- Timed duration.
+- Unilateral repetitions.
+
+Use the existing exercise prescription and logging structures wherever possible.
+
+Do not force a weight field for exercises where external load is not applicable.
+
+Clearly distinguish prescribed values from actual performed values.
+
+Do not automatically record prescribed values as completed performance.
+
+9. CLIENT PROGRESS UPLOAD AND VISIBILITY
+
+The trainer must be able to save client performance and progress.
+
+Every record must be linked to:
+
+- Correct client.
+- Correct trainer.
+- Correct workout plan.
+- Correct workout session.
+- Correct exercise.
+- Correct date.
+
+Only the assigned trainer may create or edit progress records while the trainer-client relationship is active.
+
+After saving, make progress visible to both trainer and user.
+
+Trainer view:
+
+- View complete workout performance.
+- View historical progress.
+- Add trainer notes.
+- Review trends.
+- Correct records where permitted, preserving an audit trail.
+
+User view:
+
+- View assigned workout.
+- View completed workout.
+- View actual performance.
+- View weight and rep history.
+- View progress charts.
+- View trainer notes marked as visible to the user.
+
+Users must not be able to edit trainer-uploaded performance records.
+
+Preserve historical records if the trainer-client relationship ends.
+
+10. ANALYTICS INTEGRATION
+
+Connect trainer-uploaded workout performance to the existing Gymenstic Analytics system.
+
+Track:
+
+- Workout completion.
+- Weekly training frequency.
+- Exercise performance.
+- Weight lifted.
+- Reps completed.
+- Sets completed.
+- Training duration.
+- Volume where meaningful.
+- Historical performance trends.
+
+The trainer and user should see consistent data from the same saved performance records, subject to permissions.
+
+Do not fabricate missing performance data.
+
+Handle missing weight or duration samples with meaningful empty states.
+
+11. STRICT PROGRESSION ENGINE RESTRICTION
+
+This requirement is mandatory.
+
+When the user has an active trainer:
+
+- The Progression Engine must not recommend weight increases.
+- The Progression Engine must not automatically change weights.
+- The Progression Engine must not automatically change reps.
+- The Progression Engine must not automatically change sets.
+- The Progression Engine must not automatically change workout days.
+- The Progression Engine must not overwrite trainer-assigned prescriptions.
+
+Performance tracking and Analytics must continue working.
+
+Only the assigned trainer can manually change the client's prescribed workout.
+
+Record manual trainer changes separately from automatic progression decisions.
+
+Enforce this in backend services, database operations and background jobs.
+
+Do not rely on hiding UI controls.
+
+12. NOTIFICATIONS
+
+Send persistent in-app notifications when:
+
+- Trainer assigns a new workout plan.
+- Trainer replaces a workout plan.
+- Trainer changes a scheduled workout.
+- Trainer cancels a workout.
+- Trainer schedules a session.
+- Trainer reschedules a session.
+- Trainer cancels a session.
+- New progress is uploaded and available to the user.
+
+Notifications must link to the correct workout, session or progress record.
+
+13. DATABASE AND API REQUIREMENTS
+
+Inspect the existing schema before implementing.
+
+Reuse existing tables and APIs wherever possible.
+
+Implement only missing structures needed for:
+
+- Weekly workout schedules.
+- Workout plan approval and assignment.
+- Workout plan versions.
+- Workout cancellation and replacement history.
+- Trainer-led workout sessions.
+- Trainer-uploaded performance records.
+- Progress visibility.
+- Trainer notes.
+
+Use foreign keys, indexes, validation and transactions appropriately.
+
+Prevent:
+
+- Duplicate assignments.
+- Duplicate sessions.
+- Unauthorized progress uploads.
+- Cross-client data access.
+- Overwriting completed workouts.
+- Progression background jobs modifying trainer-managed prescriptions.
+
+Do not reset the database or delete seed data.
+
+14. UI REQUIREMENTS
+
+The trainer's client management screen must provide clear navigation:
+
+- Overview.
+- Workout Plans.
+- Weekly Schedule.
+- Generated Workouts.
+- Create Workout.
+- Training Sessions.
+- Progress.
+- Workout History.
+
+The workout planner must make it easy to select days and assign exercises.
+
+The trainer must be able to review generated workouts and either approve, edit, cancel or replace them.
+
+The trainer must be able to start a session and record actual client performance without leaving the session workflow unnecessarily.
+
+The user must have a corresponding view of their assigned workouts, training calendar and trainer-uploaded progress.
+
+Use the existing Gymenstic design system and make all screens responsive.
+
+Do not introduce exercise images or unrelated features.
+
+15. END-TO-END TESTING
+
+Test the complete workflow:
+
+1. Trainer has an accepted client.
+2. Trainer opens the client's profile.
+3. Trainer views the user's goals and preferences.
+4. Trainer creates a weekly schedule.
+5. Generated workout appears for trainer review.
+6. Trainer approves the generated workout.
+7. User sees the approved workout.
+8. Trainer edits the assigned workout.
+9. User sees the updated prescription.
+10. Trainer cancels a generated workout and creates a replacement.
+11. Cancelled workout history remains preserved.
+12. Trainer starts a scheduled workout session.
+13. Trainer records actual exercise performance.
+14. Trainer completes the session.
+15. Progress is saved correctly.
+16. User can see the uploaded progress.
+17. Trainer can view the same progress.
+18. Analytics reflects the saved records.
+19. User cannot edit trainer-uploaded progress.
+20. Progression Engine does not automatically change trainer-managed prescriptions.
+21. Trainer cannot access another trainer's client records.
+22. Data remains correct after refresh and relogin.
+
+16. FINAL REPORT
+
+Report:
+
+- Features implemented.
+- Frontend screens changed.
+- Backend APIs created or changed.
+- Database changes.
+- Workout Generator integration.
+- Progression Engine restrictions.
+- Progress upload and Analytics integration.
+- Tests actually executed.
+- Remaining bugs or limitations.
+
+Do not claim untested functionality works.
+
+FINAL EXPECTED RESULT:
+
+A trainer accepts a user, plans the user's weekly workout schedule, reviews Gymenstic-generated workouts, approves or cancels them, creates custom plans, assigns workouts, starts training sessions, records actual performance and uploads progress. Both trainer and user can view the saved progress. The trainer retains full control over the client's workout prescriptions, while Gymenstic only tracks performance and analytics.
+
+
+
+
+
+
 GYMENSTIC – FIX TRAINER DISCOVERY, DUPLICATE PROFILES AND REQUEST STATUS BUG
 
 The Find a Trainer screen has incorrect behaviour.
