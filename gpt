@@ -1,3 +1,116 @@
+We have encountered regressions after implementing the Gymenstic Analytics Page with integrated Progression Status & History.
+
+IMPORTANT: Fix the authentication and onboarding regressions first. Do not continue adding Analytics features until these issues are resolved.
+
+ISSUE 1: Onboarding save fails
+
+The onboarding screen displays:
+
+"Could not save: Profile was not found for this user."
+
+Browser console:
+POST http://localhost:3000/v1/onboarding 400 (Bad Request)
+
+The onboarding UI also displays:
+"Demo mode uses the x-demo-user-id header until real authentication is configured."
+
+Investigate the complete request flow:
+
+1. Inspect the frontend onboarding API request.
+2. Identify the exact x-demo-user-id header value being sent.
+3. Inspect the backend onboarding endpoint and user/profile lookup logic.
+4. Check how demo users and their profiles are initialized.
+5. Inspect the actual backend error response and database state.
+6. Check whether the frontend and backend are using the same user ID.
+7. Check whether database migrations, profile creation, or startup initialization are missing.
+
+FIX:
+
+- Ensure a demo user is initialized correctly.
+- Ensure the corresponding user profile exists before onboarding is saved.
+- Ensure onboarding uses the same user identity throughout the request lifecycle.
+- If the profile is missing, implement a safe and deterministic profile initialization/upsert flow consistent with the existing schema.
+- Do not silently create duplicate users or profiles.
+- Preserve all existing onboarding fields, validation, injury/restriction information, and selected equipment/preferences.
+- Return useful backend validation errors instead of a generic 400 response.
+
+ISSUE 2: Login and registration forms disappeared
+
+Before the recent changes, Gymenstic had login and registration functionality.
+
+After the Analytics implementation prompt, these forms are no longer appearing.
+
+Investigate:
+
+- Flutter/web app entry point.
+- Initial route and navigation configuration.
+- Authentication state management.
+- Login and registration screen widgets.
+- Route guards and redirects.
+- Demo authentication configuration.
+- Session initialization.
+- Any files modified during the recent Analytics implementation.
+
+Identify exactly why the login and registration screens are no longer accessible.
+
+FIX:
+
+- Restore the existing login and registration screens.
+- Restore the correct navigation between registration, login, and onboarding.
+- Ensure unauthenticated users are not incorrectly redirected past authentication.
+- Ensure authenticated users can continue to the appropriate screen.
+- Preserve the current demo mode where real authentication is not yet configured.
+- Do not replace real authentication with a hardcoded demo login.
+- Do not remove existing registration or login functionality.
+
+ISSUE 3: Protect the Analytics and Progression implementation
+
+Do not delete or unnecessarily rewrite the Analytics, Progression Engine, Workout Generator, or workout logging functionality.
+
+Keep the existing architecture and shared workout-performance data model.
+
+Analytics and Progression must continue using deterministic calculations and stored workout performance data.
+
+No LLM, no RAG, no AI, and no external AI APIs.
+
+ISSUE 4: Regression testing
+
+Test the complete user journey:
+
+1. Open Gymenstic.
+2. Verify registration screen is accessible.
+3. Navigate to login.
+4. Verify login screen is accessible.
+5. Enter the appropriate demo/authentication flow.
+6. Complete onboarding.
+7. Save onboarding successfully.
+8. Confirm the user's profile is persisted in the database.
+9. Reload the application and verify the correct user/session state.
+10. Open the workout generator.
+11. Verify the Analytics page still loads.
+12. Verify the Progression Engine remains functional.
+
+Also test missing-profile and invalid-user scenarios.
+
+FINAL REPORT
+
+Tell me:
+
+- The exact root cause of the onboarding 400 error.
+- The exact reason login and registration disappeared.
+- Which files were modified.
+- Whether any database changes were needed.
+- Whether demo mode works correctly.
+- Whether real authentication remains intact.
+- Results of each regression test.
+
+Do not claim a test passed unless it was actually executed.
+
+Priority: Restore authentication and fix onboarding persistence without breaking the existing Gymenstic functionality.
+
+
+
+
 Implement the Gymenstic Analytics Page with integrated Progression Status & History.
 
 First inspect the existing Flutter application, backend, MySQL schema, workout logging flow, Progression Engine, and Analytics implementation. Reuse the existing architecture, models, APIs, database tables, UI conventions, and navigation wherever possible. Do not create duplicate systems.
