@@ -1,3 +1,169 @@
+Gymenstic – Approved Progression Update in Next Workout
+
+Implement the progression notification and automatic weight update in Gymenstic's existing workout execution flow.
+
+1. First inspect the existing project
+
+Before making changes:
+
+- Inspect the current workout execution UI and actual weight input fields.
+- Inspect the Progression Engine, progression rules, progression history, workout logs and set performance logs.
+- Identify how the next scheduled workout and its exercise prescriptions are stored and loaded.
+- Reuse existing database tables, APIs, components and business logic wherever possible.
+- Do not create duplicate progression systems or unnecessary database structures.
+- Preserve existing functionality.
+
+2. Evaluate progression eligibility
+
+After a user completes a workout, evaluate progression using the existing deterministic Progression Engine.
+
+Check all applicable criteria, including:
+
+- Actual completed reps or duration.
+- Prescribed rep or duration targets.
+- Actual working weight or resistance.
+- RPE and difficulty.
+- Technique and form flags.
+- Pain or symptom flags.
+- Required qualifying workout exposures.
+- User experience level.
+- Exercise-specific progression rules.
+- Available equipment increments and maximum permitted increases.
+- Any applicable coach approval requirement.
+
+Never increase weight just because a workout was completed.
+
+Do not use AI, LLMs, RAG, external AI APIs or generated recommendations. All decisions must be deterministic and rule-based.
+
+3. Apply approved progression to the next workout
+
+When the progression decision is approved:
+
+1. Identify the user's next eligible scheduled workout containing that exercise.
+2. Update that exercise's prescribed working weight to the approved progression weight.
+3. Preserve its existing sets, reps, rest periods, tempo and other prescription details unless the progression rule explicitly changes them.
+4. Do not modify completed workouts or workouts already in progress.
+5. Do not modify unrelated exercises.
+6. Do not apply the same progression increase more than once.
+7. Persist the updated prescription in the database so it remains correct after refresh, logout, login or application restart.
+8. Ensure the workout execution screen loads the updated prescription.
+
+Only approved progression changes may update the next workout.
+
+If the decision is pending coach approval, maintaining, paused, needs review or insufficient data, do not automatically increase the prescribed weight.
+
+4. Show a small progression note below the actual weight input
+
+This is the most important UI requirement.
+
+When the user opens the next workout and an approved progression increase has been applied, display a small informational note immediately below the actual weight (kg) input field for that exercise.
+
+Example:
+
+Dumbbell Bench Press
+
+Weight (kg) – per dumbbell
+
+[ 12 kg ]
+
+↗ Progression update
+
+Great work! You've met the progression requirements. Your weight has increased from 10 kg to 12 kg for this workout.
+
+UI rules
+
+- Place the note directly below the actual weight input.
+- Use a compact, subtle design that fits naturally into the set logging interface.
+- Use a small progression icon and readable text.
+- Display the previous weight and new prescribed weight.
+- Make it clear that the increase has already been applied to this workout.
+- Do not show a separate popup, modal, banner, card or recommendation section.
+- Do not display a message asking the user to manually increase their weight.
+- Do not show the note for exercises without an approved progression update.
+- Do not show the note again on unrelated future workouts.
+- Keep the actual weight input editable so the user can log the weight they really lifted.
+- The note must not overwrite the user's actual performance log.
+
+Example message:
+
+"Great work! You've met the progression requirements. Your weight has increased from 10 kg to 12 kg for this workout."
+
+Use the correct units and exercise-specific context. For unilateral dumbbell exercises, clarify whether the weight is per dumbbell.
+
+5. Keep prescribed weight and actual logged weight separate
+
+Maintain a clear distinction between:
+
+- Previous prescribed weight.
+- Newly approved prescribed weight.
+- Actual weight entered by the user during the workout.
+
+The new prescribed weight should prefill the next workout's weight input, but the user's actual logged performance must always reflect what they actually lifted.
+
+Never automatically record the prescribed weight as completed performance.
+
+6. Preserve progression history
+
+Record or reuse the existing progression history to retain:
+
+- Previous weight.
+- Approved new weight.
+- Exercise and user identifiers.
+- Decision and approval status.
+- Reason for the increase.
+- Supporting performance evidence.
+- Timestamp.
+- The workout prescription updated by the progression.
+
+Do not overwrite previous progression records.
+
+7. Handle exceptions safely
+
+- If progression is not approved, leave the next workout's prescribed weight unchanged.
+- If coach approval is required, wait until approval before applying the change.
+- If the next workout has already started, do not modify it.
+- If no eligible future workout exists, retain the approved progression and apply it when an eligible workout is scheduled, without duplicating the change.
+- If equipment increments do not permit the increase, follow the existing progression rules.
+- If the user logs pain or poor technique, follow the existing safety rules and prevent an unsafe increase.
+
+8. Test the complete workflow
+
+Test these scenarios:
+
+1. User meets every progression criterion → approved weight is applied to the next workout and the note appears below the weight input.
+2. User does not meet progression criteria → no increase and no note.
+3. Coach approval is pending → no increase and no note.
+4. Progression is paused → no increase and no note.
+5. User refreshes or logs out and back in → approved weight remains in the next workout.
+6. User enters a different actual weight → actual performance log records the entered weight without changing the approved prescription history.
+7. User completes the updated workout → progression evaluation uses the new prescription correctly.
+8. Duplicate processing or repeated requests → no duplicate progression application.
+9. Other exercises in the workout remain unchanged.
+10. Completed and in-progress workouts remain unchanged.
+
+9. Final implementation requirements
+
+- Follow the existing Gymenstic architecture and coding conventions.
+- Use the existing database and progression rules wherever possible.
+- Implement backend validation, not just frontend display logic.
+- Ensure progression updates are persisted and idempotent.
+- Keep the workout execution interface clean and responsive.
+- Do not introduce AI, LLM, RAG or external AI services.
+- Do not add exercise images or unrelated UI changes.
+
+After implementation, report:
+
+- Files and components changed.
+- Database changes, if any.
+- How progression approval updates the next workout.
+- Where the progression note appears.
+- Tests performed and their actual results.
+- Any remaining issues or assumptions.
+
+Expected result: The user completes a workout, Gymenstic evaluates their performance, approves an eligible progression increase, automatically updates the next eligible workout's prescribed weight, and displays a small explanatory note directly below that exercise's actual weight input. The user never has to manually apply a recommended increase.
+
+
+
 Gymenstic — Complete Progression Engine Implementation, Next Scheduled Workout Integration & Analytics
 
 Project Objective
