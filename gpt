@@ -1,3 +1,122 @@
+FIX GYMENSTIC TRAINER PROFILE SETUP – BACKEND 404 ERRORS
+
+The Trainer Profile Setup is currently failing.
+
+The browser console shows repeated HTTP 404 errors for trainer API requests, including:
+
+- GET /v1/trainers
+- GET /v1/trainers/me/status
+- GET /v1/trainer/profile
+
+The frontend is attempting to access trainer-related endpoints, but the backend returns 404 Not Found.
+
+1. Investigate before changing anything
+
+Inspect:
+
+- Frontend trainer profile setup components.
+- API service functions used by trainer onboarding.
+- Backend trainer controllers and route definitions.
+- Main API router registration.
+- API version prefixes.
+- Authentication middleware.
+- Database tables and trainer profile relationships.
+- Backend startup configuration.
+
+Determine exactly why each requested endpoint returns 404.
+
+Do not assume the problem is the database or create duplicate APIs.
+
+2. Fix frontend and backend route mismatches
+
+For every failing request:
+
+- Identify the exact frontend API call.
+- Find the corresponding backend route.
+- Verify HTTP method and URL.
+- Verify the route is registered.
+- Verify the trainer router is mounted under the correct "/v1" prefix.
+- Make frontend and backend paths consistent.
+
+Check singular versus plural naming carefully:
+
+"/v1/trainer/..." versus "/v1/trainers/..."
+
+Choose one consistent convention and update all relevant references.
+
+3. Implement missing endpoints where necessary
+
+If an endpoint is genuinely missing, implement it using the existing backend architecture.
+
+Required functionality:
+
+- Retrieve trainer profile.
+- Retrieve trainer onboarding/profile completion status.
+- Create or update trainer professional profile.
+- Retrieve trainer's associated gyms where required.
+
+Use the existing authentication system to identify the logged-in trainer.
+
+Do not trust a trainer ID supplied by the frontend without validating ownership.
+
+4. Verify database integration
+
+Check that:
+
+- Trainer profile records are correctly associated with authenticated accounts.
+- Profile creation works for newly registered trainers.
+- Existing trainer profiles can be retrieved.
+- Missing profiles can be initialized safely.
+- Profile updates persist correctly.
+- Database migrations are applied where required.
+
+Do not reset the database or delete existing seed data.
+
+5. Verify trainer onboarding flow
+
+Test the entire flow:
+
+1. Trainer logs in using existing authentication.
+2. Application identifies the trainer role.
+3. Trainer profile completion status is retrieved.
+4. Incomplete profiles are directed to profile setup.
+5. Trainer submits professional information.
+6. Backend validates and saves the profile.
+7. Trainer can retrieve the saved profile.
+8. Refreshing the page does not lose saved information.
+9. Logging out and logging back in preserves the profile.
+10. Completed profiles navigate to the Trainer Dashboard.
+
+6. Error handling
+
+Return meaningful HTTP responses:
+
+- 401 for unauthenticated requests.
+- 403 for unauthorized access.
+- 404 only when the requested resource genuinely does not exist.
+- 400 for invalid input.
+- 500 for unexpected server errors.
+
+Do not hide backend errors with fake success responses or hardcoded mock data.
+
+7. Final verification
+
+After fixing:
+
+- Restart the backend if necessary.
+- Verify every trainer API endpoint.
+- Verify frontend requests use the correct URLs.
+- Check browser console for remaining errors.
+- Confirm trainer profile setup works end to end.
+- Report the root cause, files changed and actual test results.
+
+IMPORTANT:
+Do not rebuild trainer authentication, do not duplicate trainer APIs, and do not break existing regular-user login, registration, onboarding or other Gymenstic modules.
+
+
+
+
+
 GYMENSTIC – COMPLETE TRAINER MODULE IMPLEMENTATION
 
 Implement the complete Trainer Module in the existing Gymenstic application as one integrated feature. Do not split the implementation into separate phases or stop after building only the trainer dashboard.
