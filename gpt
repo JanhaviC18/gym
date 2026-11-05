@@ -1,3 +1,111 @@
+Gymenstic — Basic User and Trainer Registration & Login
+
+Implement a simple authentication system for Gymenstic with two account types: User (Member) and Trainer.
+
+This is a demo application. Keep the implementation straightforward. Do not introduce complicated trainer management, subscriptions, invitations, verification workflows or enterprise permissions.
+
+1. Registration
+
+Create a registration screen with:
+
+- Full name
+- Email
+- Password
+- Confirm password
+- Account type: User or Trainer
+
+Allow both account types to register.
+
+Store the selected account type with the user's account.
+
+Validate required fields, email format and password confirmation.
+
+Prevent duplicate email registrations.
+
+2. Login
+
+Create a shared login screen using email and password.
+
+After successful authentication, redirect according to the saved account type and onboarding status.
+
+Do not allow users to select a different role during login.
+
+3. User onboarding
+
+For accounts registered as User:
+
+- On first successful login, navigate to the existing fitness onboarding flow.
+- Reuse the existing onboarding questions and save logic.
+- Persist onboarding completion against the user account.
+- After onboarding is completed, navigate to the existing workout experience.
+- On subsequent logins, skip onboarding and navigate directly to the member home screen.
+
+Do not duplicate or rewrite existing onboarding logic unnecessarily.
+
+4. Trainer account
+
+For accounts registered as Trainer:
+
+- Allow registration and login.
+- Redirect to a simple Trainer home screen placeholder.
+- Display the trainer's name and a basic welcome message.
+- Include logout.
+
+Do not implement client management, trainer invitations, subscriptions, trainer analytics or trainer-specific workout management yet.
+
+We will develop those features in a later phase.
+
+5. Authentication persistence
+
+Ensure:
+
+- Passwords are securely hashed on the backend.
+- Login credentials are validated by the backend.
+- Sessions or authentication tokens persist appropriately.
+- Logout clears the authenticated session.
+- Protected screens require authentication.
+- User and Trainer routes respect the stored account type.
+
+Do not store plain-text passwords.
+
+6. Existing architecture
+
+Before implementation, inspect the existing:
+
+- Node.js backend and MySQL database.
+- Flutter authentication and navigation structure.
+- Existing user profile and onboarding tables.
+- Existing API client and repository patterns.
+
+Reuse existing tables and authentication functionality wherever possible.
+
+Avoid unnecessary database migrations and duplicate user records.
+
+Preserve existing workout generation, onboarding and progression functionality.
+
+7. Testing
+
+Verify:
+
+1. User registration.
+2. Trainer registration.
+3. Duplicate email rejection.
+4. Successful and unsuccessful login.
+5. User's first-login onboarding.
+6. User's subsequent login skips onboarding.
+7. Trainer login opens trainer placeholder.
+8. User cannot access trainer-only screens and vice versa.
+9. Logout and login again.
+10. Existing workout generation still works after authentication.
+
+Final report
+
+List files modified, database changes, API endpoints, authentication flow and test results.
+
+Implement the basic authentication system. Do not expand the scope beyond this request.
+
+
+
 https://chatgpt.com/share/6aec11d4-7f6c-83ee-a45a-e541b6ba6ea3?ogimg=plain
 
 
