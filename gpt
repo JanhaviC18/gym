@@ -1,3 +1,255 @@
+Gymenstic — Improve Workout Execution Exercise Details and Set Logging UI
+
+Improve the existing Workout Execution screen based on the current UI.
+
+The current screen displays the exercise name and set logging fields, but does not adequately display equipment requirements or exercise instructions.
+
+Also, tempo is currently displayed as a numeric value (for example, 2010) and is repeated inside the set logging area. This needs to be improved.
+
+Inspect the existing Flutter frontend, backend, exercise catalog, workout generator, prescription models, and workout logging implementation before making changes.
+
+IMPORTANT SCOPE DECISION:
+
+Exercise demonstration images and illustrations are NOT required in this development phase. We will implement exercise images as a separate future feature.
+
+Do not implement image retrieval, image uploads, image URLs, image storage, image APIs, or image-related UI in this task.
+
+Focus entirely on exercise information, equipment requirements, readable instructions, tempo presentation, and set logging.
+
+1. Exercise information card
+
+For every exercise in a workout, display a clear, text-based exercise information section containing:
+
+- Exercise name.
+- Equipment required.
+- Step-by-step instructions.
+- Tempo instruction in readable text.
+- Any relevant exercise-specific safety or technique notes already available in the catalog.
+
+The information should be visible before the user enters their set performance.
+
+Do not include exercise demonstration images or image placeholders.
+
+2. Equipment requirements
+
+Retrieve equipment requirements from the existing exercise catalog and equipment mappings.
+
+Examples:
+
+- Bodyweight squat: Bodyweight, no equipment required.
+- Dumbbell bench press: Dumbbells and bench.
+- Barbell squat: Barbell, weight plates and squat rack, where required.
+
+Do not assume all exercises use equipment.
+
+Support:
+
+- No equipment required.
+- One or multiple equipment items.
+- Optional assistance or resistance.
+- Equipment-specific exercise variations.
+
+If equipment information is missing, display an honest fallback such as "Equipment information unavailable" rather than inventing requirements.
+
+3. Exercise instructions
+
+Display understandable, exercise-specific, step-by-step instructions for performing each exercise.
+
+Prefer existing exercise descriptions, instructions, and technique information from the exercise catalog.
+
+Where instructions are missing, use a deterministic, manually curated exercise instruction dataset for supported catalog exercises.
+
+Do not use an LLM, RAG, AI, or external AI API.
+
+Instructions should be readable, concise, and mobile-friendly.
+
+Do not repeat generic instructions for every exercise.
+
+4. Tempo presentation
+
+Currently, tempo appears as a numeric value such as 2010.
+
+Display tempo in a readable format inside the exercise information card.
+
+For example:
+
+Tempo: 2–0–1–0
+
+Explain the four phases:
+
+- First number: lowering/eccentric phase.
+- Second number: pause at the bottom.
+- Third number: lifting/concentric phase.
+- Fourth number: pause at the top.
+
+Example:
+
+"Lower for 2 seconds, pause for 0 seconds, lift for 1 second, pause for 0 seconds."
+
+Use the existing tempo convention and correctly interpret the stored prescription.
+
+Handle different tempo prescriptions, including timed exercises and exercises where tempo is not prescribed.
+
+Do not assume every exercise has the same tempo.
+
+If tempo is not prescribed, display "No specific tempo prescribed."
+
+5. Remove tempo from set logging
+
+Currently, the set logging area includes:
+
+"Tempo (instruction only)"
+
+with a numeric input/value such as 2010.
+
+Remove this tempo field from the set logging UI completely.
+
+Tempo should be displayed only as an exercise instruction in the exercise information card.
+
+Users should not be asked to enter or modify tempo when logging completed sets.
+
+IMPORTANT:
+
+- Do not delete tempo from the database.
+- Do not remove tempo from workout prescriptions.
+- Do not break existing workout generator tempo rules.
+- Preserve tempo wherever it is required internally for workout execution, duration estimation, or other existing business logic.
+- Only remove its unnecessary display/input from the progress-entry form.
+
+6. Set logging fields
+
+Keep the relevant performance logging fields:
+
+- Actual reps completed.
+- Actual load/weight where applicable.
+- Assistance/resistance kg where applicable.
+- Actual RPE, if supported.
+- Pain or difficulty reporting.
+- Technique-related flags, if supported.
+
+Respect exercise type:
+
+- Rep-based exercises should request actual reps.
+- Timed exercises should request actual duration.
+- Bodyweight exercises should not require an external load.
+- Unilateral exercises should clearly explain whether reps are entered per side.
+
+Do not ask users to enter fields that are irrelevant to the exercise.
+
+Preserve existing validation and performance persistence.
+
+7. Layout and user experience
+
+Organize the screen into two clearly distinguishable sections.
+
+A. Exercise information card
+
+Display:
+
+- Exercise name.
+- Equipment required.
+- Step-by-step instructions.
+- Readable tempo explanation.
+- Safety and technique notes, where available.
+
+This card must be text-based. Do not include images, image placeholders, or image-loading components.
+
+B. Set performance logging
+
+Display:
+
+- Set number.
+- Prescribed target.
+- Actual performance inputs.
+- Pain/difficulty flags.
+- Save or complete-set action.
+
+Avoid repeating exercise instructions and tempo inside every set logging card.
+
+Make the layout responsive and easy to use during a workout.
+
+Keep the exercise information accessible while users move between sets.
+
+8. Preserve existing functionality
+
+Do not break:
+
+- Workout execution.
+- Exercise navigation.
+- Set completion.
+- Rest timers.
+- Workout completion.
+- Workout performance persistence.
+- Progression Engine.
+- Analytics.
+- Exercise prescription.
+- Workout duration calculations.
+
+Do not invent exercise data or change existing training prescriptions as part of this UI task.
+
+Do not unnecessarily refactor unrelated components.
+
+9. Validation
+
+Test at least:
+
+- Bodyweight squat.
+- Dumbbell exercise.
+- Barbell exercise.
+- Machine exercise.
+- Timed exercise.
+- Unilateral exercise.
+- Exercise without equipment information.
+- Exercise without a prescribed tempo.
+
+Verify that:
+
+1. Equipment is displayed correctly.
+2. Exercise-specific instructions are visible.
+3. Tempo is readable and appears only in the exercise information card.
+4. Tempo does not appear in set logging.
+5. No exercise image or image placeholder is displayed.
+6. Actual performance can still be saved.
+7. Progression Engine receives the same performance data as before.
+8. Existing workout navigation and completion still work.
+9. Timed and unilateral exercise logging works correctly.
+
+10. Future feature — Exercise demonstration images
+
+Exercise demonstration images are intentionally excluded from this implementation.
+
+We may introduce them in a future development phase.
+
+Do not build any image infrastructure or image-related functionality now.
+
+11. Final report
+
+After implementation, report:
+
+- Files created or modified.
+- Existing exercise catalog fields and data sources reused.
+- How equipment requirements are retrieved.
+- How exercise instructions are retrieved.
+- How numeric tempo is translated into readable instructions.
+- How tempo was removed from set logging without affecting internal prescriptions.
+- Tests actually executed and their results.
+- Any missing exercise catalog information.
+
+STRICT REQUIREMENTS:
+
+- No LLM.
+- No RAG.
+- No AI.
+- No external AI APIs.
+- No exercise images in this phase.
+- No fictional exercise information.
+- Preserve existing workout and progression business logic.
+
+Implement this improvement within the existing Gymenstic architecture.
+
+
+
+
 We have encountered regressions after implementing the Gymenstic Analytics Page with integrated Progression Status & History.
 
 IMPORTANT: Fix the authentication and onboarding regressions first. Do not continue adding Analytics features until these issues are resolved.
