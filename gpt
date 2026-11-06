@@ -1,3 +1,114 @@
+FIX CONFIRMED TRAINER DASHBOARD INFINITE WIDTH ERROR
+
+The previous layout fix did not resolve the Trainer Dashboard rendering issue.
+
+The latest error log identifies the exact problem:
+
+- Error: BoxConstraints forces an infinite width
+- Widget: FilledButton
+- File: lib/features/trainer/presentation/trainer_dashboard_screen.dart
+- Line: 213
+- Parent widget: Row
+
+1. INSPECT THE ACTUAL CODE
+
+Open trainer_dashboard_screen.dart and inspect line 213 and the complete surrounding widget tree.
+
+Identify:
+
+- The FilledButton.
+- Its parent Row.
+- Any Expanded, Flexible, SizedBox or Container around it.
+- Whether the button has an infinite or unconstrained width.
+- Whether the Row itself is inside another unbounded layout.
+
+Do not assume the exact cause without inspecting the code.
+
+2. FIX THE BUTTON CONSTRAINTS
+
+Apply the appropriate layout correction.
+
+Possible solutions:
+
+A. If the button should occupy available horizontal space, wrap it in Expanded:
+
+Row(
+children: [
+Expanded(
+child: FilledButton(
+onPressed: ...,
+child: ...,
+),
+),
+],
+)
+
+B. If the button should only occupy the width it needs, use:
+
+FilledButton(
+onPressed: ...,
+child: ...,
+)
+
+with a compact parent layout and appropriate constraints.
+
+C. If multiple buttons share the Row, distribute available width using Expanded or Flexible appropriately.
+
+Do not blindly apply Expanded if the parent itself has unbounded width. Fix the parent constraints too.
+
+3. CHECK ALL RELATED BUTTONS
+
+Search trainer_dashboard_screen.dart for:
+
+- FilledButton
+- ElevatedButton
+- OutlinedButton
+- TextButton
+
+Inspect buttons inside Row, ListTile.trailing, Wrap and other layout widgets.
+
+Ensure no button receives infinite width.
+
+Preserve the existing button actions and navigation.
+
+4. RESPONSIVE LAYOUT
+
+The Trainer Dashboard must work on:
+
+- Desktop browser.
+- Narrow browser windows.
+- Mobile-sized layouts.
+
+Avoid arbitrary fixed widths that cause overflow.
+
+5. VERIFY THE FIX
+
+Run Flutter analyze and relevant tests.
+
+Verify:
+
+1. Trainer Dashboard opens without rendering exceptions.
+2. All dashboard buttons remain visible and clickable.
+3. Client cards display correctly.
+4. Pending requests and accepted clients still work.
+5. Navigation to client details and programmes works.
+6. No infinite-width constraints remain.
+
+Also check whether the earlier ListTile trailing-width error has been resolved.
+
+Do not suppress Flutter exceptions or remove dashboard functionality.
+
+Do not reset the database or change working backend APIs.
+
+At the end, report the exact code change and tests actually executed.
+
+
+
+
+
+
+
+
 FIX TRAINER DASHBOARD FLUTTER LAYOUT AND NULL ERRORS
 
 The Trainer Dashboard is throwing repeated Flutter runtime errors. Inspect the existing implementation and fix the actual causes without breaking trainer functionality.
