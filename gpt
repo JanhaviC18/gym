@@ -1,3 +1,114 @@
+
+CRITICAL: RESTORE EXISTING GYMENSTIC WORKFLOWS AFTER ONBOARDING CHANGES
+
+The recent user onboarding redesign has caused regressions in existing Gymenstic functionality.
+
+STOP adding new features. This task is strictly for investigating and repairing regressions.
+
+1. INSPECT RECENT CHANGES
+
+Inspect:
+
+- Git status.
+- Git diff.
+- Recently modified files.
+- Changes to routes, navigation, authentication, database models, API endpoints and services.
+- Changes to user profile and onboarding completion logic.
+
+Identify which recent changes caused existing workflows to break.
+
+Do not assume the onboarding screen is the only affected component.
+
+2. PRESERVE ALL EXISTING FUNCTIONALITY
+
+The following workflows must continue working:
+
+USER:
+
+- Registration and login.
+- Existing onboarding and profile persistence.
+- User dashboard.
+- Workout generation.
+- Weekly workout schedule.
+- Workout execution and set logging.
+- Workout completion.
+- Progression Engine.
+- Analytics.
+- Profile editing.
+
+TRAINER:
+
+- Separate trainer login.
+- Trainer profile.
+- Trainer dashboard.
+- Trainer requests and acceptance.
+- Multiple gym associations.
+- Client management.
+- Programme creation and editing.
+- Weekly programme scheduling.
+- Trainer session scheduling and execution.
+- Trainer-entered client progress.
+- Progress visibility for both trainer and user.
+
+3. REPAIR THE ONBOARDING INTEGRATION
+
+The new step-by-step onboarding must integrate with the existing application.
+
+Do not:
+
+- Replace the authentication system.
+- Create duplicate user profiles.
+- Change existing user IDs.
+- Change existing API contracts unnecessarily.
+- Replace working navigation routes.
+- Reset onboarding data.
+- Break trainer functionality.
+
+Use the existing profile and onboarding persistence mechanisms wherever possible.
+
+4. REPAIR REGRESSIONS SAFELY
+
+For every identified regression:
+
+- Find the exact cause.
+- Restore the previous working behavior.
+- Keep legitimate onboarding improvements.
+- Make the smallest safe code change.
+- Preserve existing database records and workout history.
+
+Use Git history to compare against the last known working implementation.
+
+Do not blindly revert all recent work.
+
+If a migration is required, make it backward-compatible and safe for existing records.
+
+5. TEST END-TO-END
+
+Test both user and trainer workflows.
+
+Verify that onboarding changes do not break login, dashboard navigation, programme creation, workout scheduling, session tracking, progress recording or Analytics.
+
+Run Flutter analyze and relevant backend tests.
+
+6. FINAL REPORT
+
+Before declaring completion, report:
+
+- Exactly what was broken.
+- Which changes caused it.
+- Which files were repaired.
+- What existing functionality was restored.
+- What tests actually passed.
+- Any remaining issues.
+
+Do not start another feature until existing workflows are restored.
+
+
+
+
+
+
+
 GYMENSTIC – REDESIGN USER ONBOARDING INTO A STEP-BY-STEP EXPERIENCE
 
 Redesign the existing Gymenstic user onboarding into a polished, modern, step-by-step fitness onboarding experience.
