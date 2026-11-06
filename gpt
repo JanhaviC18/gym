@@ -1,3 +1,297 @@
+GYMENSTIC – REDESIGN USER ONBOARDING INTO A STEP-BY-STEP EXPERIENCE
+
+Redesign the existing Gymenstic user onboarding into a polished, modern, step-by-step fitness onboarding experience.
+
+IMPORTANT: We already have separate user and trainer authentication. Do not create another login or registration system. This task concerns the USER onboarding flow after user registration/login.
+
+Before implementation, inspect the existing onboarding screens, database schema, API endpoints, models, authentication flow and saved user profile fields. Reuse existing working functionality wherever possible.
+
+1. ONBOARDING EXPERIENCE
+
+Replace the current long-form onboarding experience with individual steps.
+
+Each step should have:
+
+- A clear heading.
+- A short explanation.
+- A clean and attractive form or selection interface.
+- Back and Continue buttons.
+- A visible progress indicator, such as Step 3 of 8.
+- Validation before moving forward.
+- Previously entered answers preserved when navigating backward.
+- A responsive layout for desktop, tablet and mobile.
+
+Do not display every question on one screen.
+
+2. STEP 1 – BASIC PROFILE
+
+Collect the existing required user profile information, including:
+
+- Full name.
+- Age or date of birth, according to the existing schema.
+- Gender, if currently supported, with an appropriate optional choice.
+- Height.
+- Current weight.
+
+Reuse existing profile fields and validation rules. Do not duplicate fields already collected during registration unnecessarily.
+
+3. STEP 2 – FITNESS GOALS
+
+Use the existing goals and database IDs.
+
+Allow the user to select:
+
+- One primary fitness goal.
+- Optional secondary fitness goals.
+
+The primary goal must remain the main driver of workout generation.
+
+Secondary goals must not override the primary goal.
+
+Do not create duplicate goal records or change existing goal IDs.
+
+4. STEP 3 – TRAINING EXPERIENCE
+
+Allow selection of:
+
+- Beginner.
+- Intermediate.
+- Advanced.
+- Returning to training.
+
+Use the existing experience-level IDs and mappings.
+
+5. STEP 4 – WORKOUT ENVIRONMENT
+
+Ask:
+
+"Where do you usually work out?"
+
+Options:
+
+- Gym.
+- Home.
+- Both gym and home.
+
+Use a visually appealing selection-card design.
+
+The next step must change dynamically according to the selection.
+
+6. STEP 5 – WORKOUT LOCATION DETAILS
+
+This is an important new feature.
+
+If Gym is selected
+
+Ask for:
+
+- Gym name.
+- Full gym address.
+- City.
+- Area / locality.
+- PIN code.
+- Optional landmark.
+
+Allow the user to enter the gym name and address manually.
+
+If the application already has a supported location search capability, it may be reused, but manual entry must remain available.
+
+If Home is selected
+
+Ask for:
+
+- City.
+- Area / locality.
+- PIN code.
+- Optional landmark.
+- Home address, optional during onboarding.
+
+Do not force the user to disclose their exact residential address just to complete onboarding.
+
+If Both is selected
+
+Collect separate gym and home location records.
+
+Do not mix gym and home addresses into one record.
+
+Location data requirements
+
+Store location data in a structured way linked to the authenticated user.
+
+Use existing tables if suitable. Otherwise, introduce a properly related location table through a safe database migration.
+
+Each location should record its type:
+
+- gym
+- home
+
+Store gym name only for gym locations.
+
+Support multiple location records for a user where the selected environment is Both.
+
+Do not create duplicate location records whenever onboarding is saved again.
+
+7. LOCATION PRIVACY AND TRAINER ACCESS
+
+Location information is private user information.
+
+Implement the following access rules:
+
+- The user can view and edit their own locations.
+- Other users cannot access private location details.
+- Trainers cannot browse arbitrary users' home addresses.
+- A trainer can see relevant workout location information only after the user has accepted the trainer relationship and explicitly consented to sharing it.
+- Home address sharing must be separately controlled from gym name and gym location sharing.
+- A user must be able to revoke location-sharing consent.
+- Enforce these rules on the backend, not just by hiding UI elements.
+
+Do not expose location information in public trainer search results.
+
+8. STEP 6 – AVAILABLE EQUIPMENT
+
+Reuse the existing exercise equipment catalogue.
+
+Allow the user to select available equipment.
+
+For gym users, allow gym equipment selection.
+
+For home users, allow home equipment selection.
+
+For Both, maintain separate equipment selections if the existing architecture supports it.
+
+Do not invent equipment records or duplicate catalogue data.
+
+9. STEP 7 – TRAINING AVAILABILITY
+
+Ask:
+
+- How many days per week can the user train?
+- Which days are preferred?
+- Preferred workout duration.
+- Optional preferred workout time.
+
+Persist these preferences using existing profile or scheduling structures where appropriate.
+
+These are preferences, not guaranteed trainer appointment times.
+
+10. STEP 8 – REVIEW AND COMPLETE
+
+Display a clear summary of the user's answers:
+
+- Basic profile.
+- Fitness goals.
+- Experience.
+- Workout environment.
+- Workout location.
+- Available equipment.
+- Weekly availability.
+
+Allow editing individual sections before completion.
+
+On confirmation:
+
+- Persist all onboarding information.
+- Mark onboarding as completed.
+- Navigate to the existing user dashboard.
+- Ensure the dashboard and workout generator load the saved profile.
+
+11. EDIT PROFILE LATER
+
+Users must be able to edit:
+
+- Workout environment.
+- Gym or home location.
+- Equipment.
+- Training availability.
+- Fitness goals and other editable profile information.
+
+Changes must persist and be reflected in future workout generation where relevant.
+
+Do not silently overwrite existing workout history or completed prescriptions when profile preferences change.
+
+12. TRAINER INTEGRATION
+
+When a user later requests a trainer:
+
+- The trainer should be able to review relevant user profile details.
+- The trainer should see the user's selected workout environment.
+- The trainer should see the gym name and workout location only when the user has granted the appropriate sharing permission.
+- Exact home address must never be exposed without explicit permission.
+- The user must remain in control of location sharing.
+
+Once a trainer accepts the user and the relationship becomes active, the trainer can use the authorized location information to plan training sessions.
+
+13. DESIGN REQUIREMENTS
+
+Use a modern fitness application design:
+
+- Consistent dark/light theme according to the existing app.
+- Attractive selection cards.
+- Clear typography.
+- Consistent spacing.
+- Simple progress indicator.
+- Smooth step transitions.
+- Accessible buttons and form fields.
+- Useful validation messages.
+- Loading and error states.
+
+Avoid clutter and unnecessarily long screens.
+
+Do not introduce images or external image APIs for onboarding unless the existing application already uses them.
+
+14. TECHNICAL REQUIREMENTS
+
+- Reuse existing authentication.
+- Reuse existing API architecture.
+- Reuse existing database records and IDs.
+- Use proper backend validation.
+- Prevent duplicate profile/location creation.
+- Handle partially completed onboarding.
+- Preserve answers after refresh or logout/login where appropriate.
+- Handle null values safely.
+- Do not use asynchronous callbacks inside setState.
+- Do not break trainer onboarding or trainer functionality.
+- Do not reset the database or delete seed data.
+- Do not introduce LLM, AI, RAG or external AI APIs.
+
+15. TEST THE COMPLETE FLOW
+
+Test:
+
+1. New user registration and login.
+2. Onboarding step navigation.
+3. Gym selection and gym address saving.
+4. Home selection and private address handling.
+5. Both environment selection.
+6. Equipment selection.
+7. Training availability.
+8. Back navigation and preserved answers.
+9. Browser refresh during partially completed onboarding.
+10. Final onboarding submission.
+11. User dashboard navigation.
+12. Profile editing.
+13. Trainer access with and without location-sharing consent.
+14. Backend authorization against unauthorized location access.
+
+At the end, report:
+
+- Screens changed.
+- Database changes, if any.
+- API changes.
+- Privacy/access-control implementation.
+- Tests actually executed.
+
+Do not claim completion of functionality that has not been implemented and tested.
+
+
+
+
+
+
+
+
+
+
 Gymenstic — Shared Member & Trainer Analytics Implementation
 
 Implement the Analytics system for both Member and Trainer sides of Gymenstic.
