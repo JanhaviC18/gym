@@ -1,3 +1,415 @@
+GYMENSTIC – TRAINER WEEKLY PROGRAMME SCHEDULING AND LIVE CLIENT TRAINING SESSIONS
+
+Implement the complete trainer-controlled workout programme scheduling and session execution workflow.
+
+The current trainer Create Plan screen already has:
+
+- Plan name.
+- Start date.
+- End date.
+- Weekly days.
+- Workout type selection.
+- Add exercise.
+- Publish and assign.
+- Save as draft.
+
+Improve and complete this existing implementation. Do not replace it with a disconnected feature.
+
+1. PROGRAMME START DATE AND END DATE
+
+The trainer must control both the programme start date and end date.
+
+Allow the trainer to:
+
+- Select a start date.
+- Select an end date.
+- Change either date before publishing.
+- Edit programme dates after assignment using a safe rescheduling process.
+
+Validate that:
+
+- End date is not earlier than start date.
+- Training dates fall within the programme period.
+- The programme duration is calculated correctly.
+
+Do not hardcode a three-week duration.
+
+The trainer should be able to choose any valid programme duration.
+
+2. WEEKLY TRAINING DAY SELECTION
+
+Allow the trainer to select the days of the week on which the client will train.
+
+Support:
+
+- Monday.
+- Tuesday.
+- Wednesday.
+- Thursday.
+- Friday.
+- Saturday.
+- Sunday.
+
+The trainer may select any combination.
+
+For example:
+
+- Monday.
+- Wednesday.
+- Friday.
+
+The application must use these selected weekdays to generate actual training dates between the programme start date and end date.
+
+Do not treat the selected weekdays as a list of one-time dates.
+
+They represent a recurring weekly schedule throughout the entire programme duration.
+
+Allow the trainer to change selected weekdays before publishing.
+
+3. WORKOUT TYPE FOR EACH SELECTED DAY
+
+For every selected training day, allow the trainer to assign a workout type.
+
+Examples:
+
+- Chest and Triceps.
+- Back and Biceps.
+- Legs.
+- Shoulders.
+- Full Body.
+- Cardio.
+- Core.
+- Mobility.
+- Custom workout.
+
+Each selected weekday must have its own workout definition.
+
+Example:
+
+Monday – Chest and Triceps.
+
+Wednesday – Back and Biceps.
+
+Friday – Legs.
+
+Other days are rest days unless the trainer selects them as training days.
+
+Allow the trainer to add exercises to each day's workout.
+
+4. RECURRING PROGRAMME GENERATION
+
+Generate the complete programme schedule from the selected start date, end date and weekdays.
+
+Example:
+
+Start: 05 November 2026.
+
+End: 26 November 2026.
+
+Training days: Monday, Wednesday and Friday.
+
+Generate the appropriate calendar dates for every selected weekday within the date range.
+
+Each occurrence must have:
+
+- Client ID.
+- Trainer ID.
+- Programme ID.
+- Actual calendar date.
+- Week number.
+- Workout type.
+- Exercise prescription.
+- Scheduled status.
+
+Do not simply create three workout days and assume the user repeats them manually.
+
+Generate the full programme calendar.
+
+Avoid duplicate sessions when the programme is regenerated or edited.
+
+Use deterministic date calculations and respect the application timezone.
+
+5. THREE-WEEK EXAMPLE
+
+For a three-week programme with Monday, Wednesday and Friday:
+
+Week 1:
+
+- Monday – Chest and Triceps.
+- Wednesday – Back and Biceps.
+- Friday – Legs.
+
+Week 2:
+
+- Monday – Chest and Triceps.
+- Wednesday – Back and Biceps.
+- Friday – Legs.
+
+Week 3:
+
+- Monday – Chest and Triceps.
+- Wednesday – Back and Biceps.
+- Friday – Legs.
+
+This is an example, not a fixed template.
+
+The trainer can assign different exercises to different weeks if required.
+
+6. EXERCISE PRESCRIPTION
+
+For each workout day, allow the trainer to add and configure exercises.
+
+Support:
+
+- Exercise name.
+- Equipment.
+- Sets.
+- Rep ranges.
+- Exact reps.
+- Prescribed weight.
+- Duration.
+- Rest period.
+- Tempo.
+- Exercise instructions.
+- Technique and safety notes.
+
+Use the existing Gymenstic exercise catalogue.
+
+Fix the current exercise selection issue shown in the screenshots.
+
+The Add Exercise control currently opens a search panel that appears empty.
+
+Investigate:
+
+- Whether the exercise API is being called.
+- Whether exercise records are available.
+- Whether search filtering is incorrect.
+- Whether the exercise selector is rendering results.
+- Whether backend responses match the frontend model.
+
+Ensure that trainers can search, view, select and add actual exercises from the existing catalogue.
+
+Do not populate the exercise selector with fake records.
+
+7. PUBLISH AND ASSIGN WORKOUT PROGRAMME
+
+When the trainer publishes the programme:
+
+1. Validate all selected training days.
+2. Validate workout types.
+3. Validate exercises and prescriptions.
+4. Validate programme dates.
+5. Generate recurring session dates.
+6. Save the programme.
+7. Save all workout day definitions.
+8. Save all scheduled workout occurrences.
+9. Assign the programme to the correct client.
+10. Notify the client.
+11. Display the programme in both trainer and user applications.
+
+If a selected training day has no exercises, require the trainer to add exercises or explicitly mark it as a rest day.
+
+Do not silently publish an empty workout.
+
+Save as draft must preserve incomplete work without making it an active client programme.
+
+8. EDITING THE PROGRAMME
+
+Allow the trainer to edit:
+
+- Start date.
+- End date.
+- Training weekdays.
+- Workout types.
+- Exercises.
+- Sets and reps.
+- Prescribed weights.
+- Rest periods.
+- Individual scheduled workout dates.
+
+When editing an active programme:
+
+- Preserve completed sessions.
+- Preserve historical performance.
+- Do not modify sessions already in progress.
+- Apply changes safely to future eligible sessions.
+- Record changes in programme version history.
+
+If a trainer changes a recurring weekday, update only eligible future scheduled sessions.
+
+Avoid duplicate sessions.
+
+9. TRAINER DAILY SCHEDULE
+
+Build a dedicated daily and weekly schedule view for trainers.
+
+The dashboard must automatically show today's scheduled sessions.
+
+Each session must display:
+
+- Client name.
+- Scheduled date.
+- Start time.
+- End time.
+- Gym/location.
+- Workout type.
+- Session status.
+
+Allow the trainer to switch between:
+
+- Daily view.
+- Weekly view.
+- Monthly view.
+
+Include session statuses:
+
+- Scheduled.
+- In progress.
+- Completed.
+- Cancelled.
+- Missed.
+
+Display today's sessions prominently on the trainer dashboard.
+
+10. START CLIENT WORKOUT SESSION
+
+When the trainer clicks Start Session:
+
+- Validate the active trainer-client relationship.
+- Load the correct scheduled workout.
+- Load the exercise prescriptions.
+- Create a session execution record.
+- Mark it In Progress.
+- Record the actual start time.
+- Display the exercise list.
+
+Prevent duplicate active sessions for the same scheduled workout.
+
+Allow recovery of interrupted sessions without losing previously saved performance.
+
+11. TRAINER RECORDS CLIENT PERFORMANCE
+
+During the session, allow the trainer to record:
+
+- Prescribed weight.
+- Actual weight.
+- Actual reps.
+- Sets completed.
+- Duration.
+- RPE.
+- Technique observations.
+- Pain/discomfort flags.
+- Trainer notes.
+
+Support different exercise types:
+
+- Weighted.
+- Bodyweight.
+- Assisted.
+- Timed.
+- Unilateral.
+
+The trainer must be able to save partial progress and continue later.
+
+When all relevant records are complete, allow the trainer to finish the session.
+
+12. SHARE PROGRESS WITH THE USER
+
+After the trainer saves performance:
+
+- Persist the records in the existing workout logging system where compatible.
+- Make progress visible to the trainer.
+- Make progress visible to the user.
+- Update Analytics using the same records.
+- Preserve the prescribed and actual values separately.
+- Preserve historical records.
+
+The user can view the uploaded progress but cannot modify it while trainer-managed.
+
+Notify the user when new completed session progress is available.
+
+13. STRICT TRAINER CONTROL
+
+While the user has an active trainer:
+
+- Gymenstic may track performance.
+- Gymenstic may calculate Analytics.
+- Gymenstic must not recommend weight increases.
+- Gymenstic must not automatically increase weights.
+- Gymenstic must not automatically change sets.
+- Gymenstic must not automatically change reps.
+- Gymenstic must not automatically change workout days.
+- Gymenstic must not overwrite trainer prescriptions.
+
+Only the assigned trainer may manually change the client's workout prescription.
+
+Enforce this in backend logic and background jobs.
+
+14. DATABASE AND DATA INTEGRITY
+
+Inspect existing database structures first.
+
+Reuse existing workout plan, schedule, session, exercise and performance tables wherever possible.
+
+Create or modify structures only when necessary.
+
+Ensure:
+
+- Recurring session dates are persisted.
+- Each session references its correct programme and client.
+- Sessions cannot be duplicated by repeated requests.
+- Completed sessions are preserved.
+- Programme changes are auditable.
+- Trainer ownership is enforced.
+- User and trainer views use consistent records.
+
+Do not reset the database or delete seed data.
+
+15. END-TO-END TESTING
+
+Test:
+
+1. Trainer selects start and end dates.
+2. Trainer selects Monday, Wednesday and Friday.
+3. Trainer assigns workout types to each day.
+4. Trainer adds exercises from the exercise catalogue.
+5. Trainer creates a three-week programme.
+6. Application generates all appropriate calendar dates.
+7. Trainer publishes the programme.
+8. User sees the correct workout calendar.
+9. Trainer sees today's scheduled client sessions.
+10. Trainer starts the correct session.
+11. Trainer records actual performance.
+12. Trainer completes the session.
+13. User sees the uploaded progress.
+14. Trainer sees the same progress.
+15. Analytics updates correctly.
+16. Trainer edits a future session without modifying completed sessions.
+17. Duplicate scheduling is prevented.
+18. Automatic progression never changes trainer-managed prescriptions.
+
+16. FINAL REPORT
+
+Report:
+
+- Root cause of the empty exercise search if present.
+- Files changed.
+- Database changes.
+- Scheduling logic.
+- Recurring date generation.
+- Session execution.
+- Progress upload and sharing.
+- Tests actually executed.
+- Remaining issues.
+
+EXPECTED RESULT:
+
+The trainer sets a programme start date and end date, selects recurring training weekdays, assigns workout types and exercises, and publishes a complete multi-week programme. Gymenstic creates every scheduled workout occurrence. On each training day, the trainer sees the client's session in the daily schedule, starts it, records actual performance and completes it. The saved progress is visible to both trainer and user, and the trainer remains in control of all workout prescriptions.
+
+
+
+
+
 GYMENSTIC – TRAINER CLIENT WORKOUT PLANNING, GENERATION, SESSION EXECUTION AND PROGRESS MANAGEMENT
 
 Implement the complete trainer-side client workout management system in the existing Gymenstic application.
