@@ -1,3 +1,168 @@
+FIX TRAINER PROGRAMME CREATION CRASH – FLUTTER SETSTATE ASYNC ERROR
+
+I am getting a Flutter runtime assertion error when clicking Create Programme or opening the trainer programme detail screen.
+
+The browser console shows:
+
+EXCEPTION CAUGHT BY WIDGETS LIBRARY
+
+setState() callback argument returned a Future.
+
+The State.setState method on _TrainerProgrammeDetailScreenState was called with a closure or method marked as async.
+
+Relevant stack trace:
+
+- lib/features/trainer/presentation/trainer_programme_detail_screen.dart:37:5
+- _reload
+- initState
+- _firstBuild
+
+1. INVESTIGATE THE ROOT CAUSE
+
+Inspect:
+
+lib/features/trainer/presentation/trainer_programme_detail_screen.dart
+
+Check:
+
+- initState().
+- _reload().
+- Every setState() call.
+- Any asynchronous functions called during widget initialization.
+- Future callbacks and lifecycle interactions.
+
+Identify the exact async setState callback causing the exception.
+
+Do not just suppress the exception.
+
+2. FIX ASYNC STATE MANAGEMENT
+
+Never use:
+
+setState(() async {
+await someFunction();
+});
+
+Instead:
+
+- Execute asynchronous work outside setState.
+- Await API/database operations.
+- Update widget state using a normal synchronous setState callback.
+- Check mounted before updating state after an asynchronous operation.
+
+Use a safe pattern such as:
+
+Future<void> _reload() async {
+setState(() {
+_isLoading = true;
+_error = null;
+});
+
+try {
+final result = await loadProgrammeData();
+
+if (!mounted) return;
+
+setState(() {
+  _programme = result;
+  _isLoading = false;
+});
+
+} catch (e) {
+if (!mounted) return;
+
+setState(() {
+  _error = e.toString();
+  _isLoading = false;
+});
+
+}
+}
+
+Adapt this example to the actual existing state variables and API methods. Do not introduce undefined methods or fields.
+
+3. FIX INITIALIZATION
+
+initState() must not perform asynchronous work inside setState().
+
+If programme data needs to load when the screen opens, call the asynchronous reload method safely from initState:
+
+@override
+void initState() {
+super.initState();
+_reload();
+}
+
+Ensure _reload() handles loading, errors and mounted checks correctly.
+
+If any initialization currently triggers state updates during the build phase, move those updates to an appropriate lifecycle-safe location.
+
+4. FIX CREATE PROGRAMME NAVIGATION
+
+Trace the complete flow:
+
+Trainer dashboard
+→ Client details
+→ Create Programme
+→ Programme details
+→ Load programme data
+→ Save or publish programme.
+
+Ensure that:
+
+- Opening Create Programme does not crash.
+- Programme details load correctly.
+- Loading indicators work.
+- API errors display useful messages.
+- Saving a programme does not cause another setState assertion.
+- Navigating away during a request does not cause setState after dispose.
+
+5. CHECK RELATED SCREENS
+
+Search the trainer module for similar patterns:
+
+- setState(() async
+- setState callbacks containing await
+- asynchronous state changes during build
+- unawaited asynchronous operations that update disposed widgets.
+
+Fix the same underlying issue wherever it exists in the trainer programme and session flow.
+
+Do not unnecessarily rewrite unrelated screens.
+
+6. TEST
+
+Run Flutter analysis and relevant tests.
+
+Verify:
+
+1. Open trainer dashboard.
+2. Open a client.
+3. Click Create Programme.
+4. Open programme details.
+5. Reload programme details.
+6. Create and save a draft.
+7. Publish a valid programme.
+8. Navigate away while programme data is loading.
+9. Reopen the programme.
+
+There must be no setState() callback returning a Future and no setState after dispose errors.
+
+IMPORTANT
+
+Do not reset the database.
+Do not delete seed data.
+Do not replace working API endpoints.
+Do not hide or suppress Flutter errors.
+
+Fix the actual lifecycle and asynchronous state-management problem.
+
+At the end, report the exact root cause, files changed, and tests actually executed.
+
+
+
+
+
 GYMENSTIC – IMPLEMENT WEEK-BY-WEEK TRAINER-CONTROLLED WORKOUT PROGRAMMES
 
 Modify the existing Trainer Create Plan, Weekly Schedule, Session Management and Client Progress modules to support a proper week-by-week coaching workflow.
