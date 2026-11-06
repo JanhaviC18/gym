@@ -1,3 +1,401 @@
+GYMENSTIC – IMPLEMENT WEEK-BY-WEEK TRAINER-CONTROLLED WORKOUT PROGRAMMES
+
+Modify the existing Trainer Create Plan, Weekly Schedule, Session Management and Client Progress modules to support a proper week-by-week coaching workflow.
+
+IMPORTANT: The current implementation repeats the selected weekly workouts throughout the entire programme duration. This is not the required behaviour.
+
+The required behaviour is that the trainer controls each week's workout plan separately. The next week's workout planning becomes available only after all required sessions in the current week have been completed and saved.
+
+Inspect the existing implementation and database before making changes. Reuse existing functionality where possible.
+
+1. PROGRAMME CREATION
+
+When the trainer clicks Create Workout Plan for a client, collect:
+
+- Programme name.
+- Start date.
+- End date.
+- Training days per week.
+- Selected weekdays.
+- Training time for each session, where applicable.
+- Gym/location.
+- Relevant client training information.
+
+The trainer controls the start and end dates.
+
+Calculate the programme duration automatically.
+
+Divide the date range into sequential programme weeks.
+
+Use consistent week boundaries based on the programme start date, with the final week allowed to be shorter when necessary.
+
+For example:
+
+- Start: 06 November 2026.
+- End: 26 November 2026.
+- Duration: 21 calendar days.
+- Programme weeks: 3.
+
+Do not hardcode the number of weeks or dates.
+
+Display each week's actual date range.
+
+Handle partial first and final weeks correctly.
+
+2. TRAINING FREQUENCY AND WEEKDAYS
+
+Allow the trainer to choose how many sessions the client trains per week.
+
+Allow selection of actual weekdays.
+
+For example:
+
+- Monday.
+- Tuesday.
+- Thursday.
+- Saturday.
+
+These represent the client's recurring available training days, not a complete workout prescription repeated automatically.
+
+Generate the eligible session dates inside each programme week.
+
+A training session is one scheduled workout on one selected training date.
+
+If a selected weekday falls outside the programme date range, do not create a session for it.
+
+3. WEEK-BY-WEEK WORKOUT PLANNING
+
+Do not automatically repeat the same complete workout prescription across all weeks.
+
+Create separate weekly planning sections:
+
+- Week 1.
+- Week 2.
+- Week 3.
+- Additional weeks as calculated from programme dates.
+
+Each week contains its own individual sessions.
+
+For example:
+
+Week 1:
+
+- Session 1 – Monday – Chest.
+- Session 2 – Tuesday – Back.
+- Session 3 – Thursday – Legs.
+- Session 4 – Saturday – Shoulders.
+
+Week 2:
+
+- Session 1 – Monday – Trainer-defined workout.
+- Session 2 – Tuesday – Trainer-defined workout.
+- Session 3 – Thursday – Trainer-defined workout.
+- Session 4 – Saturday – Trainer-defined workout.
+
+Week 3:
+
+- Same independent planning structure.
+
+The trainer must be able to assign different workout types and exercises in each week.
+
+4. WEEKLY PLANNING LOCK AND UNLOCK RULE
+
+This is a mandatory business rule.
+
+The trainer must not be able to publish the next week's workout plan until all required scheduled sessions in the current week have been completed and saved.
+
+Example:
+
+Week 1:
+
+- Four scheduled sessions.
+- All four must be completed.
+- Each session must have its performance records saved.
+- Only then can Week 1 be marked completed.
+- Week 2 planning becomes available.
+
+If one required session is:
+
+- Scheduled.
+- In progress.
+- Missed.
+- Cancelled without an approved replacement.
+
+Then the week must not automatically be marked complete.
+
+Provide a clear indication of:
+
+- Completed sessions.
+- Remaining sessions.
+- Week completion percentage.
+- Whether next-week planning is locked or unlocked.
+
+Do not count a missed or cancelled session as completed.
+
+If the trainer needs to reschedule or formally waive a session, provide an explicit trainer action with a recorded reason and audit history. Do not silently bypass the completion requirement.
+
+For the first week, allow planning and publishing once the programme is created.
+
+For subsequent weeks, unlock planning only after the previous week satisfies the completion rule.
+
+Do not allow direct API requests to bypass this rule.
+
+5. WEEKLY WORKOUT EDITING
+
+The trainer must be able to configure each session independently.
+
+For each session, support:
+
+- Workout type.
+- Exercises.
+- Exercise order.
+- Equipment.
+- Sets.
+- Reps or rep range.
+- Prescribed weight.
+- Duration.
+- Rest period.
+- Tempo.
+- Instructions.
+- Safety notes.
+- Scheduled date.
+- Start time.
+- End time.
+- Gym/location.
+
+Allow the trainer to add, remove, replace and reorder exercises.
+
+Allow copying a previous session or week's structure as a starting point, but require the trainer to confirm the copied workout before publishing.
+
+Do not automatically change prescriptions based on the previous week's performance.
+
+6. GENERATED WORKOUT INTEGRATION
+
+If the existing Gymenstic Workout Generator generates a workout for a trainer-managed user:
+
+- Make the generated workout visible to the assigned trainer.
+- Associate it with the correct client and programme where applicable.
+- Let the trainer review it.
+- Allow the trainer to use it as a starting point for a particular week's session.
+- Allow editing, replacing or cancelling it.
+
+Do not automatically publish generated workouts for trainer-managed users.
+
+The trainer must approve the workout before it becomes an assigned session.
+
+7. PUBLISHING A WEEK
+
+When the trainer publishes a week's plan:
+
+- Validate all required sessions.
+- Validate exercises and prescriptions.
+- Validate dates and selected weekdays.
+- Save the weekly plan.
+- Save individual session definitions.
+- Generate the appropriate scheduled session occurrences.
+- Assign them to the client.
+- Make them visible in both trainer and user applications.
+- Notify the user.
+
+Use draft and published states.
+
+Do not allow empty sessions to be published unless the trainer explicitly marks them as rest days or removes them from the required session schedule.
+
+8. TRAINER DAILY AND WEEKLY SCHEDULE
+
+Update the Trainer Schedule and Sessions modules.
+
+Every scheduled session must clearly show:
+
+- Client name.
+- Programme name.
+- Programme week number.
+- Session number within that week.
+- Workout type.
+- Actual scheduled date.
+- Start time.
+- End time.
+- Gym/location.
+- Session status.
+
+Example:
+
+Janhavi C
+Strength Training Programme
+Week 2 – Session 3
+Thursday – Legs
+10:00 AM – 11:00 AM
+Status: Scheduled
+
+Provide:
+
+- Daily schedule.
+- Weekly schedule.
+- Monthly calendar.
+
+Allow the trainer to filter sessions by client, programme, week and status.
+
+Display today's sessions prominently.
+
+9. START SESSION
+
+When the trainer clicks Start Session:
+
+- Validate trainer-client ownership.
+- Load the exact programme.
+- Load the correct week.
+- Load the correct session.
+- Load its published exercises and prescriptions.
+- Create or resume the session execution record.
+- Record actual start time.
+- Mark the session In Progress.
+
+Prevent duplicate active sessions.
+
+Ensure the session cannot accidentally load another week's workout.
+
+10. PERFORMANCE ENTRY
+
+The trainer manually records actual performance.
+
+Support:
+
+- Prescribed weight.
+- Actual weight.
+- Actual reps.
+- Completed sets.
+- Duration.
+- RPE.
+- Technique observations.
+- Pain/discomfort flags.
+- Trainer notes.
+
+Distinguish prescribed values from actual values.
+
+Allow partial saving and session continuation.
+
+After the trainer completes the session, save all performance records and mark it Completed.
+
+11. WEEK COMPLETION
+
+Calculate weekly completion using the required scheduled sessions and their actual completed status.
+
+Only when every required session is completed and its performance has been saved:
+
+- Mark the week Completed.
+- Unlock the next week's planning.
+- Notify the trainer that the next week can be planned.
+
+Do not use calendar dates alone to mark a week completed.
+
+A week ending on a particular date does not mean the client completed its workouts.
+
+12. PROGRESS VISIBILITY
+
+After the trainer saves performance:
+
+- Make the records visible to the trainer.
+- Make the same records visible to the user.
+- Preserve historical performance.
+- Update existing Analytics data sources where applicable.
+- Notify the user when completed session progress is available.
+
+The user can view trainer-entered progress but cannot edit it while the trainer relationship is active.
+
+13. PROGRESSION ENGINE RESTRICTION
+
+When a client has an active trainer:
+
+- No automatic weight increase.
+- No weight increase recommendation.
+- No automatic rep increase.
+- No automatic set increase.
+- No automatic workout changes.
+- No automatic schedule changes.
+
+Gymenstic may record performance and calculate Analytics, but only the trainer controls future prescriptions.
+
+Enforce this rule in backend services and background jobs, not only the frontend.
+
+14. DATA INTEGRITY AND HISTORY
+
+Inspect existing database structures first.
+
+Reuse existing programme, weekly plan, workout session, exercise and performance records where possible.
+
+Ensure each record is linked to:
+
+- Trainer ID.
+- Client ID.
+- Programme ID.
+- Programme week ID or equivalent.
+- Session ID.
+- Exercise ID.
+
+Preserve:
+
+- Completed sessions.
+- Previous weekly plans.
+- Previous exercise prescriptions.
+- Performance records.
+- Trainer changes.
+- Rescheduling history.
+
+Editing future sessions must not modify completed sessions.
+
+Use transactions and idempotency to prevent duplicate weekly plans or sessions.
+
+Do not reset the database or remove existing seed data.
+
+15. END-TO-END TESTING
+
+Test the following:
+
+1. Trainer creates a programme with start and end dates.
+2. Application calculates programme weeks.
+3. Trainer selects four training days per week.
+4. Trainer creates four different Week 1 sessions.
+5. Trainer publishes Week 1.
+6. User sees Week 1's assigned sessions.
+7. Trainer sees all Week 1 sessions in the schedule.
+8. Trainer starts Week 1, Session 1.
+9. Trainer records and saves performance.
+10. User sees the saved progress.
+11. Trainer completes the remaining sessions.
+12. Week 1 becomes completed only after all required sessions are saved.
+13. Week 2 planning unlocks.
+14. Trainer creates different workouts for Week 2.
+15. Trainer publishes Week 2.
+16. Trainer schedule correctly identifies Week 2 and each session.
+17. Completed Week 1 records remain unchanged.
+18. Missed or cancelled sessions do not incorrectly unlock the next week.
+19. Duplicate requests cannot create duplicate sessions.
+20. Automatic progression does not modify trainer-managed prescriptions.
+
+16. FINAL REPORT
+
+Report:
+
+- Existing implementation inspected.
+- Files changed.
+- Database changes.
+- Week calculation and date-boundary logic.
+- Weekly unlock rules.
+- Schedule and session integration.
+- Progress persistence and visibility.
+- Tests actually executed.
+- Remaining issues.
+
+EXPECTED RESULT:
+
+The trainer creates a programme with start and end dates, selects the client's training frequency and weekdays, and plans each week independently. The trainer conducts each scheduled session, records the client's actual performance and completes the session. Once every required session in a week is completed and saved, the next week's planning unlocks. The trainer's daily schedule clearly displays the programme week and session being conducted. Both trainer and user can view saved progress.
+
+
+
+
+
+
+
 GYMENSTIC – TRAINER WEEKLY PROGRAMME SCHEDULING AND LIVE CLIENT TRAINING SESSIONS
 
 Implement the complete trainer-controlled workout programme scheduling and session execution workflow.
