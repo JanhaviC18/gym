@@ -1,3 +1,147 @@
+FIX TRAINER DASHBOARD FLUTTER LAYOUT AND NULL ERRORS
+
+The Trainer Dashboard is throwing repeated Flutter runtime errors. Inspect the existing implementation and fix the actual causes without breaking trainer functionality.
+
+1. PRIMARY ERROR: ListTile WIDTH OVERFLOW
+
+Console error:
+
+Trailing widget consumes the entire tile width (including ListTile.contentPadding).
+
+Relevant location:
+lib/features/trainer/presentation/trainer_dashboard_screen.dart:115
+
+Inspect the ListTile at and around line 115.
+
+Check its:
+
+- leading
+- title
+- subtitle
+- trailing
+- contentPadding
+- parent Row, Column, Expanded, Flexible and width constraints.
+
+Fix the layout so the trailing widget does not consume all available horizontal space.
+
+Possible solutions, depending on the actual layout:
+
+- Give the trailing widget a reasonable bounded width.
+- Use a Row with mainAxisSize: MainAxisSize.min for compact trailing actions.
+- Use Flexible or Expanded appropriately for the title/content area.
+- Use Wrap when multiple actions need to fit.
+- Replace ListTile with a custom Row/Column layout if the design requires more flexibility.
+- Ensure the layout adapts to narrow browser windows and mobile screens.
+
+Do not blindly add fixed widths that break responsive layouts.
+
+2. INVESTIGATE THE REPEATED ASSERTION ERRORS
+
+The console also shows repeated errors including:
+
+- Assertion failed: box.dart:2251:12
+- Assertion failed: sliver_multi_box_adaptor.dart:629:12
+- Assertion failed: mouse_tracker.dart:199:12
+- Unexpected null value.
+
+These may be cascading errors from the original layout failure, but investigate each relevant application-level cause.
+
+Inspect the complete Trainer Dashboard widget tree, especially:
+
+- ListView and ListTile.
+- ListView inside another scrollable.
+- ListView inside Column without bounded height.
+- Expanded or Flexible inside unbounded parents.
+- Incorrect item counts or list indices.
+- Duplicate or unstable widget keys.
+- Null assertions on trainer, client, programme, schedule and session data.
+
+Do not modify Flutter framework files. Fix application code.
+
+3. FIX NULL VALUE ERRORS
+
+Search the Trainer Dashboard and related trainer screens for unsafe null assertions such as:
+
+value!
+
+Check every nullable API field before displaying it.
+
+Use appropriate fallbacks:
+
+- Missing trainer name: "Trainer"
+- Missing client name: "Client"
+- Missing programme name: "Untitled programme"
+- Missing workout date: "Not scheduled"
+- Missing optional description: hide the field or show a sensible empty state.
+
+Do not fabricate important user or programme data.
+
+Handle loading, empty, error and populated states separately.
+
+4. PRESERVE TRAINER FUNCTIONALITY
+
+Do not remove or disable:
+
+- Trainer dashboard.
+- Assigned clients.
+- Pending training requests.
+- Accepted clients.
+- Training programmes.
+- Weekly schedules.
+- Upcoming sessions.
+- Start session functionality.
+- Client progress tracking.
+
+The dashboard must continue to display the correct data for the authenticated trainer.
+
+5. CHECK RELATED SCREENS
+
+Inspect related trainer screens for the same layout and null-safety problems, particularly:
+
+- Trainer dashboard.
+- Trainer client list.
+- Client details.
+- Programme list.
+- Programme details.
+- Trainer schedule.
+- Session list.
+
+Fix only confirmed problems. Avoid unnecessary rewrites.
+
+6. TEST
+
+Run Flutter analysis and relevant tests.
+
+Manually verify:
+
+1. Open the Trainer Dashboard.
+2. Display multiple clients.
+3. Display a client with missing optional profile information.
+4. Display pending and accepted requests.
+5. Open a client profile.
+6. Open a programme.
+7. Open the trainer schedule.
+8. Resize the browser window.
+9. Verify the dashboard works with empty and populated API responses.
+
+Confirm that the ListTile width exception and related layout errors are resolved.
+
+IMPORTANT
+
+- Do not reset the database.
+- Do not delete seed data.
+- Do not change working API endpoints.
+- Do not hide errors with broad try/catch blocks.
+- Do not remove dashboard features to make the error disappear.
+- Do not assume every repeated console message has the same root cause.
+
+At the end, report the exact root causes, files changed, and tests actually executed.
+
+
+
+
+
+
 FIX TRAINER PROGRAMME CREATION CRASH – FLUTTER SETSTATE ASYNC ERROR
 
 I am getting a Flutter runtime assertion error when clicking Create Programme or opening the trainer programme detail screen.
