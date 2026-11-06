@@ -1,3 +1,317 @@
+Gymenstic — Shared Member & Trainer Analytics Implementation
+
+Implement the Analytics system for both Member and Trainer sides of Gymenstic.
+
+1. Core architecture and rules
+
+Build one shared, deterministic Analytics calculation system using actual workout performance records stored in the database.
+
+Both Member Analytics and Trainer Analytics must use the same calculation logic and source data.
+
+- Members can view their own analytics.
+- Trainers can view analytics for their assigned clients.
+- Trainers must be able to enter workout performance on behalf of their clients during trainer-led sessions.
+- Member-entered and trainer-entered performance must be stored in the same shared workout-performance data model.
+- Every record must identify who entered it: member or trainer.
+- Trainer-entered records must also identify the trainer.
+- Enforce authorization so members can only access their own data and trainers can only access their assigned clients' data.
+
+Important:
+
+- Do not use AI, LLMs, RAG, or external AI APIs.
+- All analytics calculations must be deterministic and rule-based.
+- Do not fabricate missing performance data.
+- Keep planned workout prescriptions separate from actual completed performance.
+- Do not overwrite historical workout records when plans change.
+
+2. Shared workout performance records
+
+Inspect the existing database schema and reuse the current workout logging tables wherever possible.
+
+Make sure the data model can represent:
+
+- Member ID
+- Trainer ID, nullable when no trainer is involved
+- Workout programme ID
+- Scheduled workout/session ID
+- Exercise ID
+- Workout date
+- Exercise name
+- Muscle group
+- Planned sets, reps, duration and load
+- Actual completed sets
+- Actual reps or duration
+- Actual load/weight, when applicable
+- RIR or RPE, when recorded
+- Completion status
+- Technique and pain flags, when recorded
+- Entry source: member or trainer
+- Created and updated timestamps
+
+Do not create duplicate performance records when the trainer and member are working on the same session. Use the existing session and exercise identifiers to associate entries with the correct workout.
+
+Maintain separate planned and actual values so Analytics can compare scheduled work with completed work.
+
+3. Six Analytics features
+
+Implement the following six features for both Member Analytics and Trainer Analytics.
+
+A. Strength Progress
+
+Member sees:
+
+- Their strength progression over time.
+- Performance history for individual exercises.
+- Previous and latest recorded loads.
+- Changes in completed reps at comparable loads.
+
+Trainer sees:
+
+- Each assigned client's strength progression.
+- Exercise-specific performance history.
+- Previous and latest recorded loads.
+- Changes in reps and loads over time.
+
+Use actual completed workout records only.
+
+Do not treat a higher load as improvement if the records are not comparable. Do not invent a strength score when the required data is unavailable.
+
+B. Weight Lifted
+
+Member sees:
+
+- Weight/load recorded for each exercise.
+- Changes in working load over time.
+- Exercise-specific load history.
+
+Trainer sees:
+
+- The same information for each assigned client.
+
+Only include exercises where external load is meaningful and recorded.
+
+Do not count bodyweight exercises as zero kilograms or misleading weighted volume. Display bodyweight exercise performance using reps, duration or other relevant recorded metrics.
+
+C. Workout Consistency
+
+Member sees:
+
+- Planned versus completed sessions.
+- Missed sessions.
+- Partially completed sessions.
+- Completion percentage.
+- Weekly and monthly consistency.
+
+Trainer sees:
+
+- Each client's attendance and session completion.
+- Planned versus completed sessions.
+- Missed and partially completed sessions.
+- Weekly and monthly completion percentage.
+
+Use the scheduled session records and actual completion status. Do not count cancelled sessions as missed workouts.
+
+D. Training Frequency
+
+Member sees:
+
+- Completed workouts per week.
+- Completed workouts per month.
+- Training frequency trends.
+
+Trainer sees:
+
+- Each client's workouts per week.
+- Each client's workouts per month.
+- Training frequency trends.
+
+Use actual completed sessions, not merely generated or scheduled workouts.
+
+E. Muscle-Group Progress
+
+Member sees:
+
+- Performance trends for each muscle group.
+- Exercise performance contributing to each muscle group.
+- Changes in recorded training over time.
+
+Trainer sees:
+
+- Each client's muscle-group performance.
+- Muscle groups receiving consistent training.
+- Muscle groups with limited recorded training.
+- Historical trends.
+
+Use the existing exercise-to-muscle-group mapping in the database.
+
+If an exercise has primary and secondary muscle groups, use the existing mapping and its contribution rules. Do not invent muscle-group mappings or treat secondary muscles as primary.
+
+F. Training Volume by Muscle
+
+Member sees:
+
+- Weekly training volume by muscle group.
+- Changes in muscle-group volume over time.
+- A breakdown of the exercises contributing to the volume.
+
+Trainer sees:
+
+- Each client's weekly training volume by muscle group.
+- Muscle-group volume trends.
+- Exercise-level contributions.
+
+For exercises where external load is meaningful, calculate actual volume from completed sets:
+
+Volume = sum of (actual load × actual reps)
+
+Use actual completed performance, not planned prescriptions.
+
+For bodyweight, timed, assisted or resistance-based exercises where that formula is not meaningful, do not invent kilograms. Display suitable separate metrics such as completed reps, duration or recorded resistance.
+
+If primary/secondary muscle contribution weighting already exists, reuse it consistently. Otherwise, show the volume under the primary muscle group rather than inventing percentages.
+
+4. Member Analytics screen
+
+Create a clean, modern Analytics screen containing:
+
+1. Strength Progress
+2. Weight Lifted
+3. Workout Consistency
+4. Training Frequency
+5. Muscle-Group Progress
+6. Training Volume by Muscle
+
+Include:
+
+- Date range selection.
+- Weekly/monthly views where applicable.
+- Clear charts and summary figures.
+- Exercise and muscle-group filters where relevant.
+- Useful empty states when there is not enough data.
+- Clear units and date labels.
+- Loading and error states.
+
+The member must only see their own analytics.
+
+5. Trainer Analytics screen
+
+Create a Trainer Analytics section.
+
+The trainer should be able to:
+
+- Select an assigned client.
+- View that client's six analytics features.
+- Select a date range.
+- View weekly and monthly trends.
+- Inspect exercise-specific performance.
+- Review muscle-group volume.
+- See planned versus completed sessions.
+- Identify missing or incomplete performance records.
+
+Make the selected client's identity visible so the trainer always knows whose analytics they are viewing.
+
+The trainer must not be able to view clients who are not assigned to them.
+
+6. Trainer-led workout integration
+
+When a member has an active trainer-managed programme:
+
+- The trainer can record actual sets, reps, loads, duration and other applicable performance values during a session.
+- These records must immediately become the source data for both the member's and trainer's Analytics.
+- The member must be able to see the recorded results.
+- Preserve the identity of the trainer who entered the data.
+- Avoid duplicate records if the member later opens the same workout.
+- Clearly distinguish trainer-recorded performance from member-recorded performance.
+
+For trainer-managed members, do not display automatic weight-increase recommendations in the workout interface.
+
+The trainer is responsible for manually reviewing and updating the client's programme and exercise prescriptions.
+
+Analytics must remain observational: it reports recorded performance but does not independently change the workout plan or prescribe increased weights.
+
+For members without a trainer, preserve the existing independent Progression Engine behavior.
+
+7. Data integrity and calculation requirements
+
+- Use actual completed performance records.
+- Keep planned and actual values separate.
+- Use correct date boundaries for weekly and monthly aggregation.
+- Handle partial and cancelled sessions correctly.
+- Avoid duplicate counting.
+- Do not count uncompleted prescribed sets as completed sets.
+- Handle missing loads, reps, durations and muscle mappings safely.
+- Never substitute missing values with zero unless zero is a genuine recorded value.
+- Do not calculate misleading volume for bodyweight or timed exercises.
+- Recalculate analytics from the shared records, or use safely maintained aggregates that remain consistent with those records.
+- Historical analytics must remain available after a trainer updates a future workout programme.
+
+8. Database and backend integration
+
+Inspect the existing backend, APIs, database schema and workout logging implementation before making changes.
+
+Reuse existing tables and relationships where possible.
+
+Add or modify database structures only where necessary.
+
+Implement secure endpoints/services for:
+
+- Member analytics summary.
+- Member strength history.
+- Member weight/load history.
+- Member consistency and frequency.
+- Member muscle-group progress.
+- Member muscle-group volume.
+- Trainer client analytics.
+- Date-range and exercise/muscle-group filtering.
+
+Ensure that all endpoints enforce user and trainer authorization.
+
+Do not break existing workout generation, trainer programmes, workout sessions, workout logging, or independent member progression.
+
+9. UI and testing
+
+Use the existing Gymenstic design system and navigation.
+
+Make charts readable and responsive on desktop and mobile. Do not use fabricated demo values to make empty charts appear populated.
+
+Test at least these scenarios:
+
+1. Member records their own workout; their Analytics updates.
+2. Trainer records a client's workout; both dashboards show the same actual performance.
+3. Trainer updates a future programme; historical Analytics remains unchanged.
+4. Member has no recorded workouts; meaningful empty states appear.
+5. Bodyweight and timed exercises do not produce misleading weight volume.
+6. Partial workouts count only the completed work.
+7. Cancelled sessions are excluded from missed-session calculations.
+8. Trainer cannot access an unassigned client's Analytics.
+9. Member cannot access another member's Analytics.
+10. Trainer-managed members do not receive automatic weight-increase recommendations.
+11. Members without a trainer retain their existing independent progression behavior.
+
+10. Final implementation report
+
+After implementation, report:
+
+- Existing tables and services reused.
+- Database changes made.
+- APIs implemented.
+- Member Analytics features completed.
+- Trainer Analytics features completed.
+- How trainer-entered and member-entered records are shared.
+- How each of the six analytics calculations works.
+- Authorization checks implemented.
+- Tests executed and their actual results.
+- Any remaining limitations.
+
+Do not claim that something works unless it has actually been implemented and tested.
+
+
+
+
+
+
+
+
 INVESTIGATE AND RESOLVE FLUTTER WEB INTL DEPRECATION WARNING
 
 The Flutter Web application displays this browser console warning:
