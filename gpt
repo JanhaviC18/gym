@@ -1,3 +1,42 @@
+INVESTIGATE AND RESOLVE FLUTTER WEB INTL DEPRECATION WARNING
+
+The Flutter Web application displays this browser console warning:
+
+Intl.v8BreakIterator is deprecated. Please use Intl.Segmenter instead.
+
+Affected resource:
+dart_sdk.js:248587
+
+Requirements
+
+1. Inspect the Flutter SDK version, generated web build and dependencies.
+2. Determine whether the deprecated API originates from:
+   - Flutter SDK generated JavaScript.
+   - A third-party package.
+   - Application JavaScript or custom web code.
+3. Identify the actual source before changing anything.
+4. If it originates from a dependency, check for a compatible updated version and update only when safe.
+5. If it originates from Flutter SDK generated code, check whether the installed Flutter SDK has a compatible fix. Do not manually edit generated dart_sdk.js.
+6. Do not blindly replace Intl.v8BreakIterator with Intl.Segmenter in generated files.
+7. Do not introduce breaking dependency upgrades.
+8. Rebuild and verify the Flutter Web application.
+
+Run:
+
+- flutter --version
+- flutter pub outdated
+- flutter analyze
+- flutter test (where applicable)
+
+Report the source of the warning, whether it is actionable, and any changes made.
+
+IMPORTANT: This is a warning, not necessarily a runtime failure. Do not compromise working functionality just to hide the console message.
+
+
+
+
+
+
 FIX CONFIRMED TRAINER DASHBOARD INFINITE WIDTH ERROR
 
 The previous layout fix did not resolve the Trainer Dashboard rendering issue.
