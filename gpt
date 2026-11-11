@@ -1,3 +1,152 @@
+URGENT: Restore Workout Generation and Onboarding Limitation Filters
+
+The recent onboarding changes have broken existing Gymenstic functionality.
+
+Two critical problems must be fixed:
+
+1. Completing onboarding does not generate a workout plan.
+2. The answers selected for the onboarding question "Do you have any limitations?" are not being applied correctly when generating workouts.
+
+This is a regression-fixing task. Do not redesign onboarding, rebuild the workout generator, or introduce new features.
+
+1. Inspect the existing implementation first
+
+Trace the complete existing flow:
+
+- User completes onboarding.
+- Onboarding answers are validated and saved.
+- User onboarding status is updated.
+- Workout generation is triggered.
+- Workout preferences and restrictions are loaded.
+- Exercises are selected and filtered.
+- Workout plan is generated.
+- Workout plan is saved.
+- Generated workout is displayed on the user's workout screen.
+
+Identify exactly where this flow is breaking before making changes.
+
+Check the existing database schema, models, services, repositories, state management, navigation and workout-generation logic.
+
+Do not assume the problem is only in the UI.
+
+2. Restore workout generation
+
+After successful onboarding:
+
+- The existing workout-generation process must execute.
+- It must use the user's saved onboarding information.
+- It must generate a valid workout according to the existing deterministic workout-generation rules.
+- The generated workout must be persisted correctly.
+- The user must be navigated to the correct screen and see the generated workout.
+- Refreshing the application must not cause the generated workout to disappear.
+- Prevent duplicate workout generation when the user refreshes, navigates back or retries onboarding completion.
+
+If workout generation fails, show a meaningful error and allow a safe retry. Do not silently mark onboarding as completed while leaving the user without a workout.
+
+3. Fix the limitations question and filtering
+
+Find the exact onboarding question:
+
+"Do you have any limitations?"
+
+Trace every available answer and determine how each answer is stored.
+
+Verify that:
+
+- The user's selected limitations are saved correctly.
+- The selected limitations are loaded when workout generation starts.
+- The workout generator receives those limitations.
+- The exercise-selection process applies the appropriate restrictions.
+- Exercises that conflict with the user's selected limitations are excluded.
+- Exercises that are safe and suitable remain available.
+- The filtering does not accidentally remove all exercises when suitable alternatives exist.
+
+Do not hardcode a single limitation or assume all limitations mean the same thing.
+
+Use the existing limitation options and exercise metadata. If the current exercise catalogue does not contain enough information to filter a particular limitation safely, identify that gap rather than inventing exercise safety rules.
+
+4. Preserve the existing workout-generation rules
+
+Do not replace the existing deterministic workout-generation engine.
+
+Preserve:
+
+- Primary goal selection.
+- Secondary goal influences.
+- Experience-based prescription rules.
+- Workout split and structure.
+- Exercise selection and equipment filters.
+- Sets, reps, duration, rest and tempo rules.
+- Workout-duration constraints.
+- Existing exercise catalogue and goal mappings.
+
+No LLM, AI, RAG, external AI API or random workout generation.
+
+5. Check onboarding data integrity
+
+Verify that all relevant onboarding fields are saved and retrieved consistently, especially:
+
+- Primary goal.
+- Secondary goals.
+- Experience level.
+- Workout environment.
+- Gym or home equipment.
+- Training availability.
+- Selected limitations.
+- Any additional restriction details.
+
+Check for mismatched field names, missing database columns, incorrect IDs, serialization problems, null values and outdated model mappings.
+
+Do not change the database schema unless the investigation proves it is necessary.
+
+Do not delete existing users, workout history, exercise catalogue data, seed data or database records.
+
+6. Test the complete flow
+
+Test at least these scenarios:
+
+1. A new user completes onboarding and receives a generated workout.
+2. A user selects no limitations and receives a suitable workout.
+3. A user selects a limitation and conflicting exercises are filtered out.
+4. A user selects multiple limitations and all applicable filters are applied together.
+5. A user selects home training and receives exercises compatible with available equipment.
+6. A user selects gym training and receives suitable gym exercises.
+7. A user refreshes or reopens the application and still sees the saved workout.
+8. A user retries after a workout-generation failure without creating duplicate plans.
+
+7. Protect existing functionality
+
+Do not:
+
+- Redesign the onboarding screens.
+- Change the existing login or authentication flows.
+- Replace the workout-generation engine.
+- Change unrelated trainer workflows.
+- Delete or reset the database.
+- Delete existing workout records.
+- Replace existing exercise data with dummy data.
+- Hide errors by silently skipping workout generation.
+
+Fix the actual root causes with the smallest safe changes.
+
+8. Final report
+
+After implementation, report:
+
+- The exact reason workout generation stopped.
+- The exact reason limitation filtering stopped working.
+- Which files and functions were changed.
+- Whether existing user data was preserved.
+- Which test scenarios passed.
+- Any remaining limitation or unresolved issue.
+
+Priority: Restore the previously working workout-generation and limitation-filtering workflows before making any further onboarding changes.
+
+
+
+
+
+
 
 CRITICAL: RESTORE EXISTING GYMENSTIC WORKFLOWS AFTER ONBOARDING CHANGES
 
