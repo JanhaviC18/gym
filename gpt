@@ -1,3 +1,60 @@
+I have identified two major issues in the workout scheduling and weekly calendar functionality. Please investigate the existing implementation and fix the underlying logic rather than applying UI-only changes.
+
+ISSUE 1: Workout days and rest days are incorrectly displayed.
+
+The workout schedule must strictly follow the workout days selected by the user in their Profile.
+
+For example, if the user selects:
+
+- Monday – Workout
+- Tuesday – Rest
+- Wednesday – Workout
+- Thursday – Workout
+- Friday – Workout
+- Saturday – Rest
+- Sunday – Rest
+
+The weekly workout page must display exactly the same schedule.
+
+Expected behavior:
+
+- Selected days should have their assigned workouts.
+- Unselected days must explicitly display "Rest Day".
+- Rest days must not have generated workouts.
+- Rest days must not display "Scheduled", "Start" or "Open" workout actions.
+- This logic must remain consistent across the Home page, Workout page, weekly calendar and workout history.
+
+ISSUE 2: Incorrect weekly date calculation and historical schedules.
+
+I have been using the application since November 25, 2026. However, the Workout page is displaying weeks and workout schedules from dates before my actual starting date.
+
+Expected behavior:
+
+- The user's actual onboarding date / plan start date must be respected.
+- Do not generate or display workout schedules before the user's actual start date.
+- Weekly navigation must calculate dates correctly based on the user's plan start date.
+- Previous-week navigation should only show dates within the user's valid workout history.
+- The current week must be calculated correctly, including Monday-to-Sunday boundaries.
+- Ensure the correct dates and weekdays are displayed.
+
+IMPORTANT IMPLEMENTATION REQUIREMENTS:
+
+1. Inspect the existing date calculation, weekly schedule generation, user profile workout-day preferences and plan start-date logic.
+2. Identify why unselected days are being generated as scheduled workouts.
+3. Check whether the weekly calendar is using the plan creation date, onboarding date, current date or another incorrect reference.
+4. Ensure that changing the selected workout days updates future schedules correctly without modifying historical workout records.
+5. Preserve completed, missed and scheduled workout statuses.
+6. Do not regenerate or overwrite completed workout records.
+7. Ensure date calculations are consistent and do not introduce timezone-related off-by-one-day errors.
+
+Expected final result: The weekly workout calendar must accurately reflect the user's selected workout days, display all other days as Rest Days, and never generate workouts before the user's actual start date.
+
+Please inspect the existing code and data flow first, identify the root causes, and then implement and test the fixes. Do not hardcode dates or workout days.
+
+
+
+
+
 URGENT: Restore Workout Generation and Onboarding Limitation Filters
 
 The recent onboarding changes have broken existing Gymenstic functionality.
